@@ -2741,20 +2741,23 @@ const DEFAULT_NAMES = { brand: "Shopping", kitchen: "Kitchen", service: "Service
 let NAMES = Object.assign({}, DEFAULT_NAMES);
 try { Object.assign(NAMES, JSON.parse(localStorage.getItem("gl-names")) || {}); } catch (err) {}
 CUSTOM_LISTS.forEach(c => { if (!NAMES[c.id]) NAMES[c.id] = c.name; });
-function applyNames() {
-  LIST_NAMES.kitchen = NAMES.kitchen; LIST_NAMES.service = NAMES.service;
-  CUSTOM_LISTS.forEach(c => { LIST_NAMES[c.id] = NAMES[c.id]; });
-  const words = NAMES.brand.trim().split(/\s+/);
+function setLogoText() {
+  const words = (NAMES[LIST] || "Shopping").trim().split(/\s+/);
   const logo = document.getElementById("btnLogo");
   logo.textContent = "";
   words.forEach((w, i) => { if (words.length === 2 && i) logo.appendChild(document.createElement("br")); logo.appendChild(document.createTextNode(words.length === 2 ? w : (i ? " " : "") + w)); });
-  document.getElementById("listTitle").textContent = NAMES[LIST];
+}
+function applyNames() {
+  LIST_NAMES.kitchen = NAMES.kitchen; LIST_NAMES.service = NAMES.service;
+  CUSTOM_LISTS.forEach(c => { LIST_NAMES[c.id] = NAMES[c.id]; });
+  setLogoText();
+  document.getElementById("listTitle").textContent = "List";
   document.querySelectorAll("[data-list]").forEach(el => {
     const t = el.querySelector("strong") || el; t.textContent = NAMES[el.dataset.list];
   });
   document.querySelectorAll("[data-mode]").forEach(el => { el.textContent = NAMES[el.dataset.mode]; });
 }
-function setListTitle() { document.getElementById("listTitle").textContent = LIST_NAMES[LIST]; }
+function setListTitle() { document.getElementById("listTitle").textContent = "List"; }
 function onLongPress(el, fn, ms) {
   let timer = null, sx = 0, sy = 0, fired = false;
   const cancel = () => { clearTimeout(timer); timer = null; };
@@ -2879,7 +2882,7 @@ document.getElementById("renameInput").addEventListener("keydown", ev => {
   if (ev.key === "Enter") { ev.preventDefault(); saveRename(false); }
   else if (ev.key === "Escape") closeRename();
 });
-onLongPress(document.getElementById("btnLogo"), () => openRename("brand", "Rename logo"));
+onLongPress(document.getElementById("btnLogo"), () => openRename(LIST, "Rename list"));
 onLongPress(document.getElementById("listTitle"), () => openRename(LIST, "Rename list"));
 document.querySelectorAll("[data-list]").forEach(el => onLongPress(el, () => openRename(el.dataset.list, "Rename list")));
 document.querySelectorAll("[data-mode]").forEach(el => onLongPress(el, () => openRename(el.dataset.mode, "Rename tab")));
@@ -2915,7 +2918,7 @@ function switchList(name) {
   master = loadMaster(); refreshKeys();
   state = []; unknownCounter = 0; load();
   pickDecided = new Set(); pickHistory = [];
-  setListTitle();
+  setListTitle(); setLogoText();
   render(); renderMasterModal(); refreshPlaceholder();
   if (window.__pickRefresh) window.__pickRefresh();
   connectShared();
