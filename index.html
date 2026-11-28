@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 /* ==========================================================
    MASTER LIST - edit items here by hand.
@@ -2101,22 +2103,38 @@ function applyRemote(d) {
   refreshKeys(); render(); renderMasterModal(); refreshPlaceholder();
   if (window.__pickRefresh) window.__pickRefresh();
 }
+const firebaseConfig = {
+  apiKey: "AIzaSyCwWae2NEQK0adLwMCgY7h5y1BpryL06M4",
+  authDomain: "shopping-5cfef.firebaseapp.com",
+  databaseURL: "https://shopping-5cfef-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "shopping-5cfef",
+  storageBucket: "shopping-5cfef.firebasestorage.app",
+  messagingSenderId: "917941711040",
+  appId: "1:917941711040:web:69a97b2a5f89db471bfd25",
+  measurementId: "G-20J6S99W5D"
+};
+firebase.initializeApp(firebaseConfig);
+const rtdb = firebase.database();
+
 async function connectShared() {
-  let db = null;
-  try { db = window.claude ? await window.claude.use("db") : null; } catch (err) { db = null; }
-  if (!db) { showToast("Shared list unavailable — changes stay on this device"); return; }
-  sharedRef = db.doc(sharedPath());
-  unsubShared = sharedRef.onSnapshot(snap => {
-    if (!snap.exists) {
-      // First use: seed the shared list from this device (only once the server has answered)
-      if (!snap.metadata.fromCache && (master.length || state.length)) pushShared();
+  let ref = null;
+  try { ref = rtdb.ref(sharedPath()); } catch (err) { ref = null; }
+  if (!ref) { showToast("Shared list unavailable — changes stay on this device"); return; }
+  // Same write interface the rest of the code uses: sharedRef.set(data)
+  sharedRef = { set: data => ref.set(data) };
+  const handler = snap => {
+    if (!snap.exists()) {
+      // First use: seed the shared list from this device
+      if (master.length || state.length) pushShared();
       return;
     }
-    if (snap.metadata.hasPendingWrites || pushTimer || pushesInFlight) return;
-    applyRemote(snap.data());
-  }, err => {
-    if (err && err.code === "revoked") showToast("Shared list access was removed");
-  });
+    if (pushTimer || pushesInFlight) return;
+    const d = snap.val() || {};
+    // Firebase drops empty arrays, so restore them before applying
+    applyRemote({ master: d.master || [], state: d.state || [], unknownCounter: d.unknownCounter || 0 });
+  };
+  ref.on("value", handler, err => showToast("Shared list access was removed or blocked"));
+  unsubShared = () => ref.off("value", handler);
 }
 
 /* ---------- Import master list ---------- */
