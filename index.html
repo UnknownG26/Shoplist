@@ -696,6 +696,17 @@ const DEFAULT_MASTER = [
   .rename-box select { width: 100%; margin-top: 10px; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
   .rename-btns [hidden], .rename-box select[hidden] { display: none !important; }
   .rename-btns button.danger { color: #c0392b; }
+  .pin-ov { position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(15,10,5,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .pin-box { width: 100%; max-width: 300px; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 20px; box-shadow: 0 24px 60px rgba(20,12,5,.35); }
+  .pin-box h3 { margin: 0 0 12px; font-family: var(--display); font-size: 20px; }
+  .pin-box input { width: 100%; font-size: 22px; letter-spacing: .3em; text-align: center; padding: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  /* Offline notice */
+  #offlineBanner { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; text-align: center;
+    background: #9a6b00; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  #offlineBanner.show { display: block; }
 </style>
 <script>
   try {
@@ -706,6 +717,7 @@ const DEFAULT_MASTER = [
 </script>
 </head>
 <body>
+<div id="offlineBanner" role="status" aria-live="polite">Offline. Changes are saved on this phone and will sync when you reconnect.</div>
 <div class="wrap top-bar-wrap">
   <div class="list-drop" id="listDrop">
     <button type="button" data-list="kitchen">Kitchen</button>
@@ -1979,10 +1991,36 @@ document.getElementById("placeOk").onclick = () => {
   if (cb) cb(where);
 };
 document.getElementById("placeOverlay").addEventListener("click", ev => { if (ev.target.id === "placeOverlay") closePlacement(); });
-document.getElementById("btnMaster").onclick = () => {
+const MASTER_PIN = "7777";
+let pinUnlocked = false;
+function openMasterEditor() {
   renderMasterModal();
   masterBackdrop.classList.add("open");
+}
+document.getElementById("btnMaster").onclick = () => {
+  if (pinUnlocked) { openMasterEditor(); return; }
+  askPin(ok => { if (ok) { pinUnlocked = true; openMasterEditor(); } });
 };
+function askPin(cb) {
+  const ov = document.createElement("div");
+  ov.className = "pin-ov";
+  ov.innerHTML = '<div class="pin-box"><h3>Enter PIN</h3>' +
+    '<input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">' +
+    '<div class="rename-btns"><button type="button" id="pinCancel">Cancel</button>' +
+    '<button type="button" class="primary" id="pinOk">Unlock</button></div>' +
+    '<div id="pinErr" style="color:#c0392b;font-size:13px;margin-top:8px;min-height:16px"></div></div>';
+  document.body.appendChild(ov);
+  const inp = ov.querySelector("#pinIn");
+  const close = ok => { ov.remove(); cb(ok); };
+  const check = () => {
+    if (inp.value === MASTER_PIN) close(true);
+    else { ov.querySelector("#pinErr").textContent = "Wrong PIN"; inp.value = ""; inp.focus(); }
+  };
+  ov.querySelector("#pinOk").onclick = check;
+  ov.querySelector("#pinCancel").onclick = () => close(false);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); if (e.key === "Escape") close(false); });
+  setTimeout(() => inp.focus(), 50);
+}
 document.getElementById("mClose").onclick = () => masterBackdrop.classList.remove("open");
 masterBackdrop.addEventListener("click", e => {
   if (e.target === masterBackdrop) masterBackdrop.classList.remove("open");
@@ -2092,6 +2130,14 @@ function pushShared() {
     finally { pushesInFlight--; }
   }, 400);
 }
+window.addEventListener("online", () => { if (rtdb && !unsubShared) connectShared(); });
+function paintOffline() {
+  const b = document.getElementById("offlineBanner");
+  if (b) b.classList.toggle("show", !navigator.onLine);
+}
+window.addEventListener("online", paintOffline);
+window.addEventListener("offline", paintOffline);
+paintOffline();
 function applyRemote(d) {
   if (!d || !Array.isArray(d.state) || !Array.isArray(d.master)) return;
   const incoming = JSON.stringify({ master: d.master, state: d.state, unknownCounter: d.unknownCounter || 0 });
@@ -2114,10 +2160,11 @@ const firebaseConfig = {
   appId: "1:917941711040:web:69a97b2a5f89db471bfd25",
   measurementId: "G-20J6S99W5D"
 };
-firebase.initializeApp(firebaseConfig);
-const rtdb = firebase.database();
+let rtdb = null;  // stays null offline: the app then works on this device only
+try { firebase.initializeApp(firebaseConfig); rtdb = firebase.database(); } catch (err) { rtdb = null; }
 
 async function connectShared() {
+  if (!rtdb) return;
   let ref = null;
   try { ref = rtdb.ref(sharedPath()); } catch (err) { ref = null; }
   if (!ref) { showToast("Shared list unavailable — changes stay on this device"); return; }
