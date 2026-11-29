@@ -707,6 +707,49 @@ const DEFAULT_MASTER = [
     padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; text-align: center;
     background: #9a6b00; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
   #offlineBanner.show { display: block; }
+
+/* ---------- Animated splash: the cart draws itself in, then fills (about 3 seconds) ---------- */
+#splash {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #b8432f; color: #fff;
+  animation: splashOut .4s ease-in 2.8s forwards;
+}
+#splash::before, #splash::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none;
+}
+#splash::after { width: 340px; height: 340px; margin: -170px 0 0 -170px; background: rgba(255,255,255,.06); }
+#splash .cart { width: 140px; height: 140px; position: relative; z-index: 1; overflow: visible; }
+#splash .tile { fill: #fff; fill-opacity: 0; animation: tileIn .6s .1s forwards; }
+#splash .handle, #splash .basket, #splash .wheel {
+  stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+#splash .handle { fill: none; animation: draw .7s ease-in-out .2s forwards; }
+#splash .basket { fill: #fff; fill-opacity: 0; animation: draw .8s ease-in-out .7s forwards, fillIn .4s ease-out 1.4s forwards; }
+#splash .wheel { fill: #fff; fill-opacity: 0; animation: draw .5s ease-in-out 1.2s forwards, fillIn .3s ease-out 1.6s forwards; }
+#splash .splash-name {
+  font: 700 22px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1px; position: relative; z-index: 1; opacity: 0;
+  animation: splashName .5s 1.8s cubic-bezier(.2,.8,.2,1) both;
+}
+#splash .glow {
+  position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 45%, rgba(255,255,255,0) 70%);
+  animation: glowPulse 2.4s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { transform: scale(.88); opacity: .6; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fillIn { to { fill-opacity: 1; } }
+@keyframes tileIn { to { fill-opacity: .14; } }
+@keyframes splashName { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #splash, #splash * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
 </style>
 <script>
   try {
@@ -717,6 +760,17 @@ const DEFAULT_MASTER = [
 </script>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <span class="glow"></span>
+  <svg class="cart" viewBox="0 0 120 120" aria-hidden="true">
+    <rect class="tile" x="0" y="0" width="120" height="120" rx="30"/>
+    <path class="handle" pathLength="1" d="M20 28 H32 L46 86 H98"/>
+    <path class="basket" pathLength="1" d="M38 44 H104 L94 74 H46 Z"/>
+    <circle class="wheel" pathLength="1" cx="50" cy="98" r="7"/>
+    <circle class="wheel" pathLength="1" cx="90" cy="98" r="7"/>
+  </svg>
+  <div class="splash-name">Shoplist</div>
+</div>
 <div id="offlineBanner" role="status" aria-live="polite">Offline. Changes are saved on this phone and will sync when you reconnect.</div>
 <div class="wrap top-bar-wrap">
   <div class="list-drop" id="listDrop">
@@ -3043,6 +3097,12 @@ document.getElementById("fcToggle").onclick = () => { fcCollapsed = !fcCollapsed
 document.getElementById("fcShare").onclick = shareList;
 document.getElementById("fcClose").onclick = () => { fcOpen = false; paintFloatCur(); };
 renderFloatCur();
+</script>
+<script>
+(function () {
+  var sp = document.getElementById("splash");
+  if (sp) setTimeout(function () { sp.remove(); }, 3100);
+})();
 </script>
 </body>
 </html>
