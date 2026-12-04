@@ -1148,6 +1148,13 @@ try {
   const cl = JSON.parse(localStorage.getItem("gl-custom-lists"));
   if (Array.isArray(cl)) CUSTOM_LISTS = cl.filter(c => c && typeof c.id === "string" && typeof c.name === "string");
 } catch (err) {}
+try {
+  if (!localStorage.getItem("gl-gangnam-added")) {
+    if (!CUSTOM_LISTS.some(c => c.id === "gangnam")) CUSTOM_LISTS.push({ id: "gangnam", name: "Bring from Gangnam" });
+    localStorage.setItem("gl-custom-lists", JSON.stringify(CUSTOM_LISTS));
+    localStorage.setItem("gl-gangnam-added", "1");
+  }
+} catch (err) {}
 function keyFor(id, base) { return id === "kitchen" ? base : base + "-" + id; }
 try { const sv = localStorage.getItem("gl-list"); if (sv === "service" || sv === "kitchen" || CUSTOM_LISTS.some(c => c.id === sv)) LIST = sv; } catch (err) {}
 function listKey(base) { return LIST === "kitchen" ? base : base + "-" + LIST; }
@@ -1161,7 +1168,9 @@ function loadMaster() {
   } catch (e) { /* use default */ }
   return defaultMasterFor(LIST);
 }
+const GANGNAM_SEED = ["Soja", "Picante", "Extra picante", "Donkas", "TTB", "Bibim", "TTK", "Jeyuk", "Gunjung", "DGJ", "Ervas", "Rice cake (long)", "Rice cake (flat)", "Alface", "Kimchi", "Dumpling chicken", "Dumpling veg", "French fries", "Jeyuk meat", "Buldak", "Ramyeon", "Sugar", "Vinegar", "Worcester sauce", "Chicken stock", "MSG", "Korean red chili powder", "Chinese soja", "Garlic"];
 function defaultMasterFor(list) {
+  if (list === "gangnam") return GANGNAM_SEED.map((n, i) => ({ id: "g" + i, n: n, k: (i + 1) * 10 }));
   if (list === "kitchen") return DEFAULT_MASTER.map((x, i) => ({ id: "m" + i, n: x[0], k: x[1] }));
   if (list === "service") return DEFAULT_MASTER_SERVICE.map((x, i) => ({ id: "s" + i, n: x[0], k: x[1] }));
   return []; // new lists start empty (or as a copy, see createList)
