@@ -1,0 +1,3865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ==========================================================
+   MASTER LIST - edit items here by hand.
+   Each line is [ "Item name", sort number ].
+   Lower sort number = higher on the list. Keep a comma after
+   every line except the last one. Save, then re-publish.
+   ========================================================== */
+/* ---------- List (name, sort key) ---------- */
+const DEFAULT_MASTER = [
+  ["Chicken",0],["Porco lombo",10],["Carne picada",20],
+  ["Fried tofu",30],["Dumpling Chicken",40],["Dumpling tofu",50],["Breadcrumbs",60],["Yellow radish",70],["Ramyeon",80],["Buldak",90],["Rice cake",100],
+  ["Hotdog sausage",120],["Hotdog mozzarella cheese",130],["Normal rice",140],["Fried onion rings",150],["Fried cheese sticks",160],["Tuna",170],
+  ["Wooden stick (Hotdog)",190],["Wooden stick(TTK)",200],["Kitchen towel without strip",210],["Kitchen towel strip",220],["Thin Plastic bag (L)",230],["Thin Plastic bag (M)",240],["Thick plastic bag (L)",250],["Thick plastic bag (M)",260],["Garbage bag(150L)",270],["Metal sponge",280],["Plastic wrap",290],["Aluminium foil",300],["Kitchen paper roll",310],["Burger stick",320],["Plastic glove",330],["Chicken paper",340],["Lighter",350],["Lighter gas",360],["Dishwashing soap hand",370],["Dishy shing soap machine",380],["Dishwasher cleaner liquid",390],["Dishwasher Machine cleaning powder",400],["Dishwashing liquid",410],["Sponge for dishwasing",420],["Sanytol",430],["Mistolin",440],["Lixivia",450],
+  ["Soap",460],["Flour",461],["Rice flour",462],["Yeast",463],["Vanila",470],["Sugar",480],["Salt",490],["Olive oil",500],["Oil (s)",510],["Cooking wine",520],["Sesame",530],["Pickle",540],["Mayonaise",550],["Ketchup",560],["Mustard seed",570],["Worcester sauce",580],["Piri piri extra sauce",590],["Agave syrup",600],
+  ["Burger bun",610],["Mozzarella cheese",620],["Burger cheese",630],["Cheese powder (chickens cheese)",640],["Bacon",650],["Butter",660],["Egg",670],["Egg york",680],["Milk",690],["Nata milk",695],
+  ["Fried Shrimp",700],["Fried Sweet potato",710],["Fish Saengsungas",720],["Lemon juice",725],["Sweet potato",730],
+  ["Ginger",740],["Onion",750],["Carrot",760],["Garlic (Bring it from Gangnam)",770],
+  ["Korean salad alface",780],["Cabbage",790],["Alface (Bring it from Gangnam)",800],["Iceberg",810],["Cucumber",820],["Chilli",830],["Tomato",840],["Pimento green",850],["Pimento red",860],["Sping oinion(L)",870],["Sping oinion (S)",880],["Mushroom (shiitake)",890],["Black pepper",900],["Sesame seed",910]
+];
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#c8402a">
+<title>Shopping List</title>
+<style>
+  :root {
+    --bg: #f4f4f2;
+    --card: #ffffff;
+    --ink: #1c1c1a;
+    --muted: #6f6f6a;
+    --accent: #c8402a;
+    --accent-soft: #fbe9e5;
+    --line: #e3e3df;
+    --field: #fbfbfa;
+    --hover: #f2f2ef;
+    --accent-deep: #b03824;
+    --radius: 14px;
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+    --accent-contrast: #ffffff;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #131312; --card: #1e1e1c; --ink: #ecebe8; --muted: #94948e;
+    --line: #2c2c29; --accent: #e85a3f; --accent-soft: #38201a;
+    --field: #171715; --hover: #292926; --accent-deep: #cf4a31; --accent-contrast: #ffffff;
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] .item .unknown-tag { background: #3a3117; color: #e5c25c; }
+  html[data-theme="dark"] .modal { box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
+  html[data-theme="dark"] .modal-backdrop { background: rgba(0,0,0,0.6); }
+  html[data-theme="dark"] .item.dragging { box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 80px; }
+
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .logo {
+    height: 46px; min-width: 52px; border-radius: 12px; padding: 0 10px;
+    background: var(--accent); color: var(--accent-contrast);
+    display: flex; align-items: center; justify-content: center;
+    flex: none; text-align: center; line-height: 1.2;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
+    text-transform: uppercase; font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+  header p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 15px; font-family: inherit;
+    outline: none; background: var(--field);
+  }
+  textarea:focus { border-color: var(--accent); background: var(--card); }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 16px; cursor: pointer; background: var(--card); color: var(--ink);
+    transition: background 0.15s, border-color 0.15s, transform 0.15s var(--ease-spring);
+  }
+  button:hover { background: var(--hover); }
+  button:active { transform: scale(0.95); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  button.primary:hover { background: var(--accent-deep); }
+  button.danger { color: var(--accent); border-color: #eec3ba; }
+  button.danger:hover { background: var(--accent-soft); }
+
+  .input-row { display: flex; gap: 8px; align-items: stretch; }
+  .input-row textarea { flex: 1; }
+  .send {
+    flex: none; width: 54px; border: none; border-radius: 10px;
+    background: var(--accent); color: var(--accent-contrast); font-size: 20px; padding: 0 6px;
+  }
+  .send:hover { background: var(--accent-deep); }
+  .sug-panel {
+    position: absolute; left: 10px; right: 10px; top: calc(100% + 6px);
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.14); z-index: 40;
+    overflow-y: auto; max-height: 40vh; display: none;
+    animation: rowIn 0.25s var(--ease-spring) backwards;
+  }
+  .sug-panel.open { display: block; }
+  .sug {
+    display: flex; align-items: center; width: 100%; text-align: left;
+    border: none; background: none; border-radius: 0;
+    padding: 10px 12px; font-size: 15px; font-weight: 500;
+  }
+  .sug:hover, .sug.active { background: var(--hover); }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .hint code {
+    background: var(--hover); border-radius: 5px; padding: 1px 5px;
+    font-size: 12px;
+  }
+
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 2px 10px; }
+  .list-head h2 { margin: 0; font-size: 16px; }
+  .list-head .head-right { display: flex; align-items: baseline; gap: 10px; }
+  .list-head .count { font-size: 13px; color: var(--muted); }
+  .linkbtn {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    background: none; border: none; padding: 4px 8px; cursor: pointer; border-radius: 8px;
+  }
+  .linkbtn:hover { background: var(--accent-soft); }
+  .iconbtn {
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 17px; cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .iconbtn:hover { color: var(--ink); background: var(--hover); }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .accent-wrap { position: relative; display: inline-flex; }
+  .accent-input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0;
+  }
+  .swatch {
+    display: block; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+  }
+
+  .group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 22px; }
+  .group:last-child { margin-bottom: 0; }
+
+  .item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 12px; font-size: 15px;
+  }
+  .item .name { flex: 1; }
+  .item .unknown-tag {
+    font-size: 10.5px; font-weight: 700; color: #9a6b00;
+    background: #fdf3d7; border-radius: 5px; padding: 2px 6px;
+    text-transform: uppercase; letter-spacing: 0.4px; flex: none;
+  }
+  .item .name { min-width: 0; }
+  .item .num {
+    flex: none; min-width: 26px; padding: 2px 4px; border-radius: 6px; text-align: center;
+    font-size: 12px; font-weight: 700; color: var(--muted); background: var(--hover);
+    font-variant-numeric: tabular-nums; user-select: none;
+  }
+  /* Quick pick layout */
+  body.pick-mode .wrap { display: none; }
+  body:not(.pick-mode) #pickView { display: none; }
+  #pickView {
+    max-width: 520px; margin: 0 auto; height: 100vh; height: 100dvh; min-height: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+  }
+  .pick-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pick-top h1 { margin: 0; font-size: 20px; }
+  .pick-progress { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pick-stage {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; gap: 14px; padding: 24px 18px; min-height: 52vh;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .pick-name { font-size: clamp(30px, 9vw, 44px); font-weight: 800; line-height: 1.15; word-break: break-word; color: var(--ink); }
+  .pick-pos { color: var(--muted); font-size: 14px; }
+  .pick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pick-btns button { padding: 18px 10px; font-size: 18px; font-weight: 700; border-radius: 16px; }
+  .pick-skip { background: var(--hover); color: var(--ink); border: 1px solid var(--line); }
+  .pick-add { background: var(--accent); color: var(--accent-contrast); border: none; }
+  .pick-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 8px; }
+  #pickView .pick-stage { min-height: 0; padding: 18px 14px; }
+  .pick-current-wrap { display: flex; gap: 8px; align-items: flex-start; }
+  .pick-current-wrap > .pick-current { flex: 1; min-width: 0; }
+  .pick-copy-full { width: 100%; padding: 16px; font-size: 17px; font-weight: 800; border-radius: 16px; border: none; margin-top: 8px; }
+  .pick-current { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .pick-current-head {
+    display: flex; justify-content: space-between; padding: 8px 12px;
+    font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line);
+  }
+  .pick-current-head {
+    width: 100%; background: none; border: none; cursor: pointer; text-align: left;
+    color: var(--muted);
+  }
+  .pick-current.collapsed { border-bottom-width: 0; }
+  .pick-current.collapsed .pick-current-head { border-bottom: none; }
+  .pick-current.collapsed .pick-current-body { display: none; }
+  .pick-current-body { max-height: 150px; overflow-y: auto; padding: 2px 12px; }
+  .pick-current-body div { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+  .pick-current-body div:last-child { border-bottom: none; }
+  .pick-current-body .none { color: var(--muted); }
+  .cur-row { display: flex; align-items: center; gap: 8px; }
+  .cur-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .cur-btn { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--hover, var(--field)); color: var(--ink); font-size: 16px; cursor: pointer; }
+  .cur-btn.cur-del { color: #c0392b; }
+  .pick-row {
+    display: flex; align-items: center; gap: 10px; flex: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  }
+  .pick-row-info { flex: 1; min-width: 0; }
+  .pick-row-name { font-size: 17px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .pick-row-pos { font-size: 12px; color: var(--muted); }
+  .pick-row button { flex: none; padding: 10px 14px; font-size: 15px; font-weight: 700; border-radius: 12px; }
+  .pick-row .r-skip { background: var(--hover); color: var(--ink); border: 1px solid var(--line); }
+  .pick-row .r-add { background: var(--accent); color: var(--accent-contrast); border: none; }
+  .pick-controls { display: flex; gap: 8px; }
+  .seg { display: flex; flex: 1; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--field); }
+  .seg button { flex: 1; padding: 11px 6px; font-size: 15px; font-weight: 700; background: none; border: none; color: var(--ink); }
+  .seg button.on { background: var(--accent); color: var(--accent-contrast); }
+  .pick-search-row { display: flex; gap: 8px; }
+  .pick-search-row input {
+    flex: 1; min-width: 0; padding: 12px 14px; font-size: 16px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  }
+  .pick-search-row button { flex: none; padding: 12px 14px; font-size: 15px; font-weight: 700; border-radius: 14px; }
+  .pick-empty {
+    background: var(--card); border: 1px dashed var(--line); border-radius: 14px;
+    padding: 18px 14px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center;
+  }
+  .pick-empty-text { color: var(--ink); font-size: 16px; overflow-wrap: anywhere; }
+  .pick-sheet .amount input { width: 96px; height: 56px; padding: 0; font-size: 26px; text-align: center; }
+  .pick-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none;
+    align-items: flex-end; justify-content: center; z-index: 60;
+  }
+  .pick-overlay.open { display: flex; }
+  .pick-sheet {
+    width: 100%; max-width: 520px; background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    display: flex; flex-direction: column; gap: 12px; box-sizing: border-box;
+  }
+  .pick-sheet-name { font-size: 22px; font-weight: 800; color: var(--ink); }
+  .pick-sheet { max-height: 92vh; overflow-y: auto; }
+  .import-hint { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.4; }
+  .import-text {
+    width: 100%; min-height: 200px; padding: 12px; font-size: 16px; font-family: inherit;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink);
+    resize: vertical; box-sizing: border-box;
+  }
+  .import-file { font-size: 14px; color: var(--muted); }
+  .place-select {
+    width: 100%; padding: 14px; font-size: 16px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  }
+  .pick-sheet label { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .pick-sheet input {
+    width: 100%; padding: 14px; font-size: 18px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  }
+  .amount { display: flex; align-items: center; gap: 12px; justify-content: center; }
+  .amount button { width: 56px; height: 56px; font-size: 26px; border-radius: 16px; }
+  .unit-row { display: flex; gap: 8px; }
+  .unit-row button {
+    flex: 1; padding: 12px 8px; font-size: 16px; font-weight: 700; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  }
+  .unit-row button.on { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+  .amount input {
+    width: 96px; height: 56px; text-align: center; font-size: 26px; font-weight: 800;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink);
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+  }
+  .amount input::-webkit-outer-spin-button, .amount input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .amount span { min-width: 60px; text-align: center; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pick-done-list {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; text-align: left; max-height: 50vh; overflow-y: auto;
+  }
+  .pick-done-list div { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .pick-done-list div:last-child { border-bottom: none; }
+  .layout-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px; box-sizing: border-box; }
+  .layout-overlay.open { display: flex; }
+  .layout-box { background: var(--card); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+  .layout-box h2 { margin: 0; font-size: 22px; }
+  .layout-box .hint { margin: 0; font-size: 14px; color: var(--muted); }
+  .layout-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--field); color: var(--ink); text-align: left; cursor: pointer; font-family: inherit; }
+  .layout-card strong { font-size: 17px; }
+  .layout-card span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .layout-keep { height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-switch { margin: 0 0 12px; }
+  /* Quick pick (Pick and Scroll) has no typing area */
+  /* Typing area sits below the current list on the Manual page */
+  .typing-below { margin-top: 14px; }
+  /* Manual page: the typing box sits right above the task bar */
+  body:not(.pick-mode) .typing-below {
+    position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    margin: 0; padding: 0 14px 8px; z-index: 25; pointer-events: none;
+  }
+  body:not(.pick-mode) .typing-below .input-card { pointer-events: auto; max-width: 520px; margin: 0 auto; }
+  body:not(.pick-mode) .wrap:not(.top-bar-wrap) { padding-bottom: 200px !important; }
+  /* The typing box belongs to the Manual page only */
+  body.pick-mode .typing-below { display: none !important; }
+  /* The header shows on every menu */
+  body.pick-mode .wrap.top-bar-wrap { display: block; }
+  .wrap.top-bar-wrap { padding-bottom: 0 !important; }
+  #listTitle { cursor: pointer; }
+  .wrap.top-bar-wrap { position: relative; }
+  /* Start menu: everything centred */
+  #ovList .layout-box { text-align: center; align-items: center; }
+  #ovList .layout-card { align-items: center; text-align: center; }
+  #ovList .layout-card strong { font-size: 18px; }
+  #ovList .layout-keep { width: 100%; }
+  .list-drop {
+    position: absolute; left: 14px; right: 14px; top: 100%; z-index: 45;
+    display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    max-height: 0; padding: 0 0; background: var(--card); border-radius: 0 0 16px 16px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.14); transition: max-height .28s ease, padding .28s ease;
+  }
+  .list-drop.open { max-height: 200px; padding: 8px 10px 12px; }
+  .list-drop button { height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 16px; font-weight: 700; font-family: inherit; text-align: left; padding: 0 14px; cursor: pointer; }
+  .list-drop button.on { background: var(--accent); border-color: transparent; color: #fff; }
+  #listTitle::after { content: " ▾"; font-size: 0.7em; color: var(--muted); }
+  .wrap:not(.top-bar-wrap) { padding-bottom: 40px !important; }
+  .typing-below .input-card { position: static !important; margin: 0 !important; bottom: auto !important; box-shadow: var(--shadow, 0 1px 3px rgba(0,0,0,.08)); }
+  .wrap { padding-bottom: 40px !important; }
+  .mode-switch .seg button.on { background: var(--accent); color: #fff; }
+  .edit-sug {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin: 4px 0 8px 26px; max-height: 40vh; overflow-y: auto;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+  }
+  .edit-sug .sug { font-size: 14px; padding: 9px 12px; }
+  .item .ibtn {
+    border: none; background: none; color: #b9b9b4; font-size: 15px;
+    padding: 4px 7px; border-radius: 6px; line-height: 1; flex: none;
+  }
+  .item .ibtn:hover { color: var(--ink); background: #f2f2ef; }
+  .item .rm:hover { color: var(--accent); background: var(--accent-soft); }
+  .edit-inp {
+    width: 100%; border: 1px solid var(--accent); border-radius: 8px;
+    font: inherit; font-size: 15px; padding: 4px 8px; outline: none; background: var(--card);
+  }
+  .move-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--accent-soft); border-radius: 10px; padding: 8px 12px;
+    font-size: 14px; margin-bottom: 6px;
+  }
+  .slot {
+    border: 1.5px dashed var(--accent); border-radius: 10px; padding: 7px 12px;
+    font-size: 13px; font-weight: 600; color: var(--accent); text-align: center; cursor: pointer;
+  }
+  .slot:hover { background: var(--accent-soft); }
+  .item .name { cursor: text; }
+  .grip {
+    cursor: grab; flex: none; color: #b9b9b4; font-size: 17px;
+    padding: 4px 6px 4px 0; line-height: 1; user-select: none; touch-action: none;
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  body { animation: fadeIn 0.35s ease; }
+  .item { transition: transform 0.12s ease; animation: rowIn 0.4s var(--ease-spring) backwards; }
+  .item.dragging {
+    position: relative; z-index: 30; transition: none;
+    user-select: none; background: var(--card);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18); border-color: var(--accent);
+  }
+
+  .empty { text-align: center; color: var(--muted); padding: 34px 10px; font-size: 14px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(20,20,18,0.45);
+    display: flex; align-items: flex-start; justify-content: center;
+    z-index: 50; padding: 24px 12px; overflow-y: auto;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .modal-backdrop.open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transition: opacity 0.25s ease;
+  }
+  .modal {
+    background: var(--card); border-radius: 16px; width: 100%; max-width: 540px;
+    padding: 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    transform: translateY(24px) scale(0.96); opacity: 0;
+    transition: transform 0.4s var(--ease-spring), opacity 0.2s ease;
+  }
+  .modal-backdrop.open .modal { transform: none; opacity: 1; }
+  .modal h3 { margin: 0 0 2px; font-size: 18px; }
+  .modal .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  #masterList .group { margin-bottom: 16px; }
+  .madd { display: flex; gap: 8px; margin-top: 4px; }
+  .madd input {
+    flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 15px; outline: none; background: var(--field);
+  }
+  .madd input:focus { border-color: var(--accent); background: var(--card); }
+  .modal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  #mReset { font-size: 13px; color: var(--muted); padding: 8px 10px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600;
+    padding: 10px 20px; border-radius: 10px; opacity: 0;
+    transition: all 0.45s var(--ease-spring); pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 12px 40px; }
+    header { margin-bottom: 16px; }
+    header h1 { font-size: 20px; }
+    header p { font-size: 12px; }
+    .input-card {
+      position: fixed;
+      left: 10px; right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      margin: 0;
+      padding: 10px;
+      z-index: 10;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.14);
+    }
+    textarea {
+      height: 22vh; min-height: 96px; max-height: 80vh;
+      font-size: 16px; padding: 12px; line-height: 1.45;
+      -webkit-overflow-scrolling: touch;
+    }
+    .size-handle { display: block; }
+    header { flex-wrap: nowrap; }
+    header > div:nth-child(2) { min-width: 0; flex: 1; }
+    .header-actions { gap: 10px; flex: none; }
+    .iconbtn { width: 46px; height: 46px; border-radius: 14px; font-size: 20px; }
+    .swatch { width: 22px; height: 22px; }
+    .send { width: 54px; font-size: 22px; }
+    .btns { margin-top: 8px; }
+    .btns button { flex: 1; padding: 13px 8px; font-size: 15px; }
+    .btns button.primary { flex: 1.4; }
+    .hint { display: none; }
+    .list-head { margin: 20px 2px 10px; }
+    .item { padding: 13px 10px; font-size: 16px; }
+    .item .ibtn { font-size: 18px; padding: 8px 8px; }
+    .grip { font-size: 21px; padding: 6px 8px 6px 0; }
+    .item .unknown-tag { display: none; }
+    .group { gap: 6px; margin-bottom: 18px; }
+    .modal { padding: 16px; }
+    .madd input { font-size: 16px; }
+    #masterList .item { padding: 10px 8px; font-size: 15px; }
+    .sug-panel { top: auto; bottom: calc(100% + 6px); }
+    .sug { padding: 13px 12px; font-size: 16px; }
+  }
+  /* Drag handle under the input (iOS textareas have no resize grip) */
+  .size-handle {
+    display: none; height: 28px; margin: 6px 0 0; cursor: ns-resize;
+    touch-action: none; position: relative;
+  }
+  .size-handle::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 64px; height: 6px; margin: -3px 0 0 -32px;
+    border-radius: 3px; background: var(--muted); opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  /* ---- One look and one button place for every layout ---- */
+  .wrap, #pickView { max-width: 520px !important; }
+  .wrap { padding: 16px 14px 40px !important; }
+  .list-head { margin: 8px 2px 10px !important; }
+  .list-head h2, .pick-top h1 { font-size: 20px !important; font-weight: 800 !important; letter-spacing: -0.01em; }
+  .item { border-radius: 14px !important; padding: 11px 12px !important; font-size: 17px !important; box-shadow: none; }
+  .item .name { font-weight: 650; }
+  .item .ibtn { font-size: 16px; }
+  .input-card { border-radius: 14px !important; bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+  #pickView { height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px)) !important; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card);
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; justify-content: center; }
+  .app-bar .bar-wrap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 520px; }
+  .app-bar button { flex: 1; height: 60px; border: 0; background: none; color: var(--muted); font-family: inherit;
+    font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+  .app-bar button { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .app-bar button .ico { font-size: 20px; line-height: 1; }
+  .app-bar button:active { color: var(--accent); }
+  /* the bottom bar replaces these older buttons (their handlers still run) */
+  .btns, #btnMaster, #btnLayoutMain, #btnCopy, #btnPickMode, #btnNew,
+  #pickMyList, #pickCopy, #pickToList, #pickToMaster, #pickLayout { display: none !important; }
+  #pickView > .pick-top:last-child { display: none !important; }
+  /* Task bar: New list, Copy and List, on every menu */
+  .btns { display: none !important; }
+  #abLayout, #abMode { display: none !important; }
+  .app-bar { display: flex !important; }
+  .app-bar .bar-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #abNew { order: 1; }
+  #abCopy { order: 2; }
+  #abCurrent { order: 3; }
+  .app-bar button.on { color: var(--accent); }
+  .app-bar { box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
+
+  /* ===== Mobile-friendly, no zoom (all menus) ===== */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  * { -webkit-tap-highlight-color: transparent; }
+  button, [role="button"], a, select, label { touch-action: manipulation; }
+  button { -webkit-user-select: none; user-select: none; }
+  /* Fields never below 16px, so iPhones and Android do not zoom in when you tap them */
+  input:not([type="number"]):not([type="checkbox"]), textarea, select { font-size: 16px !important; }
+  img, video, canvas, select, textarea, input { max-width: 100%; }
+  /* Comfortable tap targets */
+  button, .linkbtn, .btn, .ibtn { min-height: 40px; }
+  .iconbtn { width: 46px; height: 46px; }
+  .cur-btn { width: 44px; height: 44px; }
+  .r-add, .r-skip, .mv, .act button { min-height: 40px; }
+  #masterBackdrop button, .madd button, .modal-actions button, .mv, .edit-inp { min-height: 44px; }
+  .madd button, .modal-actions button { padding-left: 14px; padding-right: 14px; }
+  .pick-btns button, .btns button, .layout-keep, .layout-card, .menu-list button { min-height: 48px; }
+  .stepper button, .amount button { min-width: 56px; min-height: 56px; }
+  .seg button, .unit-row button { min-height: 46px; }
+  /* Names wrap instead of pushing the layout sideways */
+  .item .name, .row .name, .pick-row-name, .cur-txt, .pick-card .pc-name, .pick-name { overflow-wrap: anywhere; word-break: break-word; }
+  /* Safe areas on notched phones */
+  .wrap { padding-left: max(14px, env(safe-area-inset-left, 0px)) !important; padding-right: max(14px, env(safe-area-inset-right, 0px)) !important; }
+  .app-bar { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  /* Sheets and windows scroll inside the screen */
+  .layout-box, .pick-sheet, .sheet { max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* ===== Floating current list ===== */
+  .float-cur { position: fixed; z-index: 35; left: 50%; transform: translateX(-50%);
+    top: calc(env(safe-area-inset-top, 0px) + 84px); width: calc(100% - 28px); max-width: 492px;
+    display: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.22); overflow: hidden; }
+  .float-cur.open { display: block; }
+  .fc-head { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  .float-cur.collapsed .fc-head { border-bottom: none; }
+  .float-cur.collapsed .fc-body { display: none; }
+  .fc-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: none;
+    border-radius: 0; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .fc-count { margin-left: auto; color: var(--muted); font-weight: 600; }
+  .fc-close { width: 46px; background: none; border: none; border-radius: 0; color: var(--muted); font-size: 16px; }
+  .fc-body { max-height: min(50vh, 360px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 12px; }
+  .fc-body .cur-row { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink); }
+  .fc-body .cur-row:last-child { border-bottom: none; }
+  .fc-body .none { padding: 14px 0; color: var(--muted); text-align: center; font-size: 15px; }
+  /* ===== Typing area: centred on desktop, suggestions open upwards ===== */
+  body:not(.pick-mode) .typing-below .input-card {
+    position: relative !important; width: 100%; max-width: 520px; margin: 0 auto !important; }
+  .typing-below .sug-panel { left: 0; right: 0; top: auto !important; bottom: calc(100% + 6px) !important;
+    max-height: min(40vh, 280px); }
+  .typing-below .sug-panel .sug { cursor: pointer; }
+  .typing-below .sug-panel .sug:hover, .typing-below .sug-panel .sug.active { background: var(--hover); }
+  .typing-below .sug-hint { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .typing-below .input-card textarea { min-height: 72px; }
+    .typing-below .sug-hint { display: block; padding: 6px 12px; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--line); }
+  }
+  /* Bigger Copy button in the task bar */
+  .app-bar .bar-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); }
+  #abCopy { font-size: 12.5px; font-weight: 800; }
+  #abCopy .ico { font-size: 26px; }
+  /* ===================== PREMIUM THEME ===================== */
+  :root {
+    --bg: #f5f0e8; --card: #fffdf9; --ink: #1b1815; --muted: #7b7166; --line: #e9e1d4;
+    --field: #faf6ef; --hover: #f2ebe0; --gold: #b8935a;
+    --shadow-soft: 0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(60,40,20,.07);
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  }
+  html[data-theme="dark"] {
+    --bg: #0e0d0c; --card: #191715; --ink: #f4eee5; --muted: #a2988b; --line: #2c2925;
+    --field: #131110; --hover: #24211e; --gold: #d4b17a;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.45);
+  }
+  body {
+    background: radial-gradient(900px 420px at 50% -140px, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%) no-repeat, var(--bg);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased; letter-spacing: .005em;
+  }
+  ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+  header { padding-bottom: 16px; background: linear-gradient(90deg, transparent, var(--gold), transparent) bottom / 100% 1px no-repeat; }
+  header h1, .list-head h2, .pick-top h1, .layout-box h2, #ovList h2 { font-family: var(--display); letter-spacing: .01em; }
+  header h1 { font-size: 25px; font-weight: 700; }
+  .logo {
+    font-family: var(--display); letter-spacing: .16em; border-radius: 14px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 48%, var(--accent-deep));
+    border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  .iconbtn { border-radius: 14px; box-shadow: var(--shadow-soft); transition: transform .2s var(--ease-ios), background .2s; }
+  .iconbtn:hover { transform: translateY(-1px); }
+  .card, .pick-current, .float-cur, .sug-panel { box-shadow: var(--shadow-soft); border-color: var(--line); }
+  .float-cur, .app-bar, .sug-panel {
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .app-bar { border-top: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line)); box-shadow: 0 -10px 30px rgba(40,25,10,.08); }
+  .app-bar button { letter-spacing: .04em; text-transform: uppercase; font-size: 10.5px; transition: color .2s, transform .2s var(--ease-spring); }
+  .app-bar button.on, .app-bar button:active { color: var(--accent); }
+  .item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px !important;
+    box-shadow: var(--shadow-soft); transition: transform .25s var(--ease-ios), box-shadow .25s, border-color .25s;
+  }
+  .item:not(.dragging):hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+  .item .num { background: color-mix(in srgb, var(--gold) 16%, var(--card)); color: var(--gold); font-weight: 800; border-radius: 8px; }
+  .item .name { letter-spacing: .01em; }
+  .empty { font-family: var(--display); font-style: italic; color: var(--muted); }
+  .seg { background: var(--field); border-radius: 16px; padding: 4px; box-shadow: inset 0 1px 3px rgba(0,0,0,.06); }
+  .seg button { border-radius: 12px; border-color: transparent; background: transparent; letter-spacing: .03em; }
+  .mode-switch .seg button.on, .seg button.on {
+    color: var(--accent-contrast);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent) 60%, var(--accent-deep));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  button.primary, .send, .pick-add {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 90%, #fff), var(--accent) 55%, var(--accent-deep));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+    letter-spacing: .03em;
+  }
+  textarea, input:not([type="color"]):not([type="checkbox"]) { border-radius: 12px; transition: border-color .2s, box-shadow .2s; }
+  textarea:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .modal, .layout-box, .list-drop, .pick-sheet { box-shadow: 0 24px 60px rgba(20,12,5,.28); border: 1px solid var(--line); }
+  .modal, .layout-box { border-radius: 22px; }
+  .pick-overlay, .layout-overlay, .modal-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .layout-card, .list-drop button { border-radius: 14px; transition: border-color .2s, transform .2s var(--ease-spring); }
+  .layout-card:hover, .list-drop button:hover { border-color: var(--gold); }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gold) 40%, transparent) transparent; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  #abCopy { font-size: 12.5px; }
+  /* Keep the last items clear of the fixed typing box + task bar so every button can be tapped */
+  body:not(.pick-mode) .wrap:not(.top-bar-wrap) { padding-bottom: calc(var(--clear, 190px) + 84px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* Keep sheets above the on-screen keyboard */
+  .pick-overlay { padding-bottom: var(--kb, 0px); }
+  .pick-sheet { max-height: calc(92dvh - var(--kb, 0px)) !important; }
+  /* Amount is changed with − / + only (no typing) */
+  #pickAmount { pointer-events: none; caret-color: transparent; -moz-appearance: textfield; appearance: textfield; user-select: none; -webkit-user-select: none; }
+  #pickAmount::-webkit-outer-spin-button, #pickAmount::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  /* Current list panel sits at the top of Pick and Scroll */
+  #pickView > .pick-current-wrap { flex: none; margin: 0 0 10px; }
+  /* Swipe left to skip */
+  .swipe-skip { position: relative; touch-action: pan-y; }
+  .swipe-skip.swiping { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+  .swipe-skip::before, .swipe-skip::after { display: none; position: absolute; top: 50%; transform: translateY(-50%);
+    font-weight: 800; font-size: 14px; letter-spacing: .04em; white-space: nowrap; color: var(--muted); }
+  .swipe-skip::after { content: "✕ Skip"; left: calc(100% + 18px); }
+  .swipe-skip::before { content: "↩ Back"; right: calc(100% + 18px); }
+  .swipe-skip.swiping.dir-left::after, .swipe-skip.swiping.dir-right::before { display: block; }
+  .swipe-skip.swipe-ready::after, .swipe-skip.swipe-ready::before { color: var(--accent); }
+  #pickView, .pick-list { overflow-x: clip; }
+  /* Toast with Undo, sits above the task bar */
+  .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 95; display: flex; align-items: center; white-space: nowrap; }
+  .toast.has-action { pointer-events: auto; }
+  .toast button { background: none; border: none; min-height: 0; padding: 2px 4px; margin-left: 16px; font-weight: 800; letter-spacing: .04em; color: var(--gold); }
+  .last-order { display: block; margin: 16px auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 18px; font-weight: 700; color: var(--accent); box-shadow: var(--shadow-soft); }
+  .fc-body .last-order { margin: 4px auto 12px; }
+  /* Rename dialog (long press on logo, list names, tabs) */
+  .rename-ov { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(15,10,5,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .rename-ov.open { display: flex; }
+  .rename-box { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 20px; box-shadow: 0 24px 60px rgba(20,12,5,.35); }
+  .rename-box h3 { margin: 0 0 12px; font-family: var(--display); font-size: 20px; }
+  .rename-box input { width: 100%; font-size: 17px; padding: 12px 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  .rename-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .rename-btns button { flex: 1; min-height: 46px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  .rename-btns button.primary { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+  /* Custom lists */
+  .list-drop.open { max-height: min(60vh, 460px); overflow-y: auto; }
+  .list-add { border-style: dashed !important; background: transparent !important; color: var(--accent) !important; }
+  .rename-box select { width: 100%; margin-top: 10px; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  .rename-btns [hidden], .rename-box select[hidden] { display: none !important; }
+  .rename-btns button.danger { color: #c0392b; }
+  .pin-ov { position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(15,10,5,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .pin-box { width: 100%; max-width: 300px; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 20px; box-shadow: 0 24px 60px rgba(20,12,5,.35); }
+  .pin-box h3 { margin: 0 0 12px; font-family: var(--display); font-size: 20px; }
+  .pin-box input { width: 100%; font-size: 22px; letter-spacing: .3em; text-align: center; padding: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  /* Offline notice */
+  #offlineBanner { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px; text-align: center;
+    background: #9a6b00; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  #offlineBanner.show { display: block; }
+
+/* ---------- Animated splash: the cart draws itself in, then fills (about 3 seconds) ---------- */
+#splash {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #b8432f; color: #fff;
+  animation: splashOut .4s ease-in 2.8s forwards;
+}
+#splash::before, #splash::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none;
+}
+#splash::after { width: 340px; height: 340px; margin: -170px 0 0 -170px; background: rgba(255,255,255,.06); }
+#splash .cart { width: 140px; height: 140px; position: relative; z-index: 1; overflow: visible; }
+#splash .tile { fill: #fff; fill-opacity: 0; animation: tileIn .6s .1s forwards; }
+#splash .handle, #splash .basket, #splash .wheel {
+  stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+#splash .handle { fill: none; animation: draw .7s ease-in-out .2s forwards; }
+#splash .basket { fill: #fff; fill-opacity: 0; animation: draw .8s ease-in-out .7s forwards, fillIn .4s ease-out 1.4s forwards; }
+#splash .wheel { fill: #fff; fill-opacity: 0; animation: draw .5s ease-in-out 1.2s forwards, fillIn .3s ease-out 1.6s forwards; }
+#splash .splash-name {
+  font: 700 22px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1px; position: relative; z-index: 1; opacity: 0;
+  animation: splashName .5s 1.8s cubic-bezier(.2,.8,.2,1) both;
+}
+#splash .glow {
+  position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 45%, rgba(255,255,255,0) 70%);
+  animation: glowPulse 2.4s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { transform: scale(.88); opacity: .6; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fillIn { to { fill-opacity: 1; } }
+@keyframes tileIn { to { fill-opacity: .14; } }
+@keyframes splashName { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #splash, #splash * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+  .gang-sel { display: flex; gap: 8px; margin: 10px 0 8px; }
+  .gang-sel[hidden] { display: none !important; }
+  .gang-sel button { flex: 1; min-height: 44px; border-radius: 14px; border: 1px solid var(--line, #d9d4c7); background: var(--surface, #fff); color: var(--text, #222); font-weight: 700; }
+  .gang-sel button[aria-pressed="true"] { background: var(--accent, #b8432f); color: var(--accent-contrast, #fff); border-color: transparent; }
+  #checkView { display: none; }
+  body.check-mode #checkView { display: block; }
+  body.check-mode #list, body.check-mode .list-head, body.check-mode .typing-below, body.check-mode #pickView { display: none !important; }
+  .check-rows { list-style: none; margin: 8px 0 0; padding: 0; }
+  .check-rows li.item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .check-rows li.item .name { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .check-rows li.item .name.done { text-decoration: line-through; opacity: .55; }
+  .check-rows .ck { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .check-rows .ck input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent, #b8432f); }
+  .check-rows .rename-in { flex: 1; min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); padding: 0 8px; font-size: 16px; background: var(--card); color: var(--text, #222); }
+  .check-rows .row-top { display: flex; align-items: center; gap: 10px; }
+  .check-rows .row-boxes { display: flex; gap: 18px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .check-rows .cb { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .check-rows .cb input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent, #b8432f); }
+  .check-rows li.is-out .txt { color: var(--muted); }
+  .check-rows .tick { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; border: 2px solid var(--muted, #888); background: none; display: grid; place-items: center; font-size: 15px; color: #fff; }
+  .check-rows .tick[aria-checked="true"] { background: var(--accent, #b8432f); border-color: var(--accent, #b8432f); }
+  .check-rows .txt { flex: 1; min-width: 0; font-size: 16px; }
+  .check-rows .txt.done { text-decoration: line-through; opacity: .55; }
+  .check-rows .del { background: none; border: 0; color: var(--muted, #888); font-size: 22px; line-height: 1; padding: 4px 8px; }
+  .check-add { display: flex; gap: 8px; margin-top: 12px; }
+  .check-add input { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--line, #d9d4c7); padding: 0 12px; background: var(--surface, #fff); color: var(--text, #222); font-size: 16px; }
+  .check-add button { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent, #b8432f); color: #fff; font-weight: 700; }
+  .check-count-empty { color: var(--muted, #888); padding: 16px 4px; border: 0 !important; background: none !important; }
+  body.check-mode .mode-switch, body.check-mode .gang-sel { display: none !important; }
+  .star-mark { color: var(--gold, #c9a227); font-size: 14px; margin-left: 2px; }
+  .starbtn { color: var(--muted, #888); }
+  .star-tap { cursor: pointer; }
+  .card-star { display: flex; justify-content: center; margin-top: 6px; }
+  .card-star .star-mark { font-size: 22px; }
+  .card-star .starbtn { font-size: 22px; background: none; border: 0; padding: 4px 8px; }
+  .app-bar .prep-only { display: none; }
+  body.check-mode .app-bar .bar-wrap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.check-mode #abCurrent, body.check-mode #abNew, body.check-mode #abCopy { display: none !important; }
+  body.check-mode .app-bar .prep-only { display: block; }
+  /* Daily reset and history */
+  .hist-back { position: fixed; inset: 0; background: rgba(20,12,5,.45); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .hist-box { background: var(--card); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; max-height: 88dvh; overflow-y: auto; box-sizing: border-box; }
+  .hist-box h2 { margin: 0 0 10px; font-size: 20px; }
+  .hist-box .hist-day { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; }
+  .hist-box .hist-sec { margin: 10px 0 2px; font-weight: 700; }
+  .hist-box .hist-line { margin: 0 0 2px 8px; font-size: 15px; color: var(--ink); }
+  .hist-box .hist-close { width: 100%; min-height: 46px; margin-top: 10px; border-radius: 14px; border: 0; background: var(--accent, #b8432f); color: #fff; font-weight: 700; }
+  .hist-box .hist-empty { color: var(--muted); }
+  .header-actions { position: relative; }
+  .settings-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 200px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .settings-menu[hidden] { display: none; }
+  .settings-menu .menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font-size: 15px; text-align: left; width: 100%; box-sizing: border-box; }
+  .settings-menu .menu-item:hover { background: var(--hover, #f2f2ef); }
+  .settings-menu .menu-ico { width: 24px; text-align: center; }
+  .settings-menu .accent-wrap { position: relative; }
+  .settings-menu .menu-label { flex: 1; }
+  /* The pop-up Current list is hidden; "On your current list" is the only one */
+  #floatCur { display: none !important; }
+</style>
+<script>
+  try {
+    var _t = localStorage.getItem("glist-theme");
+    if (!_t) _t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.dataset.theme = _t;
+  } catch (e) { document.documentElement.dataset.theme = "light"; }
+</script>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <span class="glow"></span>
+  <svg class="cart" viewBox="0 0 120 120" aria-hidden="true">
+    <rect class="tile" x="0" y="0" width="120" height="120" rx="30"/>
+    <path class="handle" pathLength="1" d="M20 28 H32 L46 86 H98"/>
+    <path class="basket" pathLength="1" d="M38 44 H104 L94 74 H46 Z"/>
+    <circle class="wheel" pathLength="1" cx="50" cy="98" r="7"/>
+    <circle class="wheel" pathLength="1" cx="90" cy="98" r="7"/>
+  </svg>
+  <div class="splash-name">Shoplist</div>
+</div>
+<div id="offlineBanner" role="status" aria-live="polite">Offline. Changes are saved on this phone and will sync when you reconnect.</div>
+<div class="wrap top-bar-wrap">
+  <div class="list-drop" id="listDrop">
+    <button type="button" data-list="kitchen">Kitchen</button>
+    <button type="button" data-list="service">Service</button>
+    <button type="button" data-list="prepcheck">Preparation check</button>
+  </div>
+  <header>
+    <div class="logo" id="btnLogo" role="button" tabindex="0" title="Change list · hold to rename" style="cursor:pointer">Shopping</div>
+    <div>
+      <h1 id="listTitle">Kitchen</h1>
+          </div>
+    <div class="header-actions">
+      <button class="iconbtn" id="btnTheme" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
+      <button class="iconbtn" id="btnSettings" type="button" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+      <div class="settings-menu" id="settingsMenu" hidden>
+        <span class="accent-wrap menu-item">
+          <button class="iconbtn" id="btnAccent" tabindex="-1" aria-hidden="true"><span class="swatch"></span></button>
+          <input type="color" id="accentPicker" class="accent-input" title="Theme color — hold to reset" aria-label="Theme color">
+          <span class="menu-label">Theme colour</span>
+        </span>
+        <button class="menu-item" id="abMaster" type="button"><span class="menu-ico">📋</span><span class="menu-label">Master list</span></button>
+        <button class="menu-item" id="btnHistory" type="button"><span class="menu-ico">🕘</span><span class="menu-label">History</span></button>
+        <button class="menu-item" id="btnUpdate" type="button"><span class="menu-ico">⟳</span><span class="menu-label">Update app</span></button>
+      </div>
+    </div>
+  </header>
+    <div class="gang-sel" id="gangSel" role="group" aria-label="Bring from Gangnam part" hidden>
+    <button type="button" data-gsub="gangnam" aria-pressed="false">Kitchen</button>
+    <button type="button" data-gsub="gangnam-service" aria-pressed="false">Service</button>
+  </div>
+
+</div>
+
+<div class="wrap">
+
+  <div class="mode-switch" id="modeSwitch">
+    <div class="seg">
+      <button type="button" data-mode="list">Scroll</button>
+      <button type="button" data-mode="card">Pick</button>
+      <button type="button" data-mode="menu">Manual</button>
+    </div>
+  </div>
+
+  <div class="list-head">
+    <h2>Current list</h2>
+    <span class="head-right">
+      <button class="linkbtn" id="btnMaster">List</button>
+      <span class="count" id="count"></span>
+    </span>
+  </div>
+  <div id="list"></div>
+  <div id="checkView" aria-label="Preparation check">
+    <div class="list-head"><h2>Preparation check</h2><span class="count" id="checkCount"></span></div>
+    <ul class="check-rows" id="checkRows"></ul>
+    <form class="check-add" id="checkForm" autocomplete="off">
+      <input id="checkInput" type="text" placeholder="Add a task" aria-label="New task">
+      <button type="submit">Add</button>
+    </form>
+  </div>
+</div>
+
+  <div class="typing-below">
+  <div class="card input-card">
+    <div class="input-row">
+      <textarea id="input" placeholder=""></textarea>
+      <button class="send" id="btnSend" title="Enter typed list">➔</button>
+    </div>
+    <div class="size-handle" id="sizeHandle" title="Drag to resize" aria-label="Drag to resize the input"></div>
+    <div class="sug-panel" id="sugPanel"></div>
+    <div class="btns">
+      <button class="danger" id="btnNew">New list</button>
+      <button id="btnPickMode">Quick pick</button>
+      <button id="btnCopy">Copy list</button>
+      <button id="btnMasterMain">List</button>
+      <button id="btnLayoutMain">Layout</button>
+    </div>
+  </div>
+  </div>
+
+<div id="pickView">
+  <div class="mode-switch">
+    <div class="seg">
+      <button type="button" data-mode="list">Scroll</button>
+      <button type="button" data-mode="card">Pick</button>
+      <button type="button" data-mode="menu">Manual</button>
+    </div>
+  </div>
+  <div class="pick-current-wrap">
+      <div class="pick-current collapsed" id="pickCurBox">
+      <button class="pick-current-head" id="pickCurToggle" type="button">
+        <span>▸ On your current list</span><span id="pickCurCount"></span>
+      </button>
+      <div class="pick-current-body" id="pickCurrent"></div>
+    </div>
+  </div>
+  <div class="pick-top">
+    <h1>Quick pick</h1>
+    <span class="pick-progress" id="pickProgress"></span>
+    <button class="linkbtn" id="pickMyList" type="button">My list (0)</button>
+    <button class="linkbtn" id="pickLayout" type="button">Layout</button>
+  </div>
+
+  <div class="pick-search-row">
+    <input id="pickSearch" type="search" placeholder="Search items…" autocomplete="off">
+    <button class="pick-add" id="pickManual" type="button">+ Write</button>
+  </div>
+
+  <div class="pick-list" id="pickList"></div>
+
+  <div class="pick-stage" id="pickCard" style="display:none">
+    <div class="pick-name" id="cardName"></div>
+    <div class="pick-pos" id="cardPos"></div>
+    <div class="pick-btns">
+      <button class="pick-skip" id="cardSkip" type="button">✕ Skip</button>
+      <button class="pick-add" id="cardAdd" type="button">✓ Add</button>
+    </div>
+  </div>
+
+  <div class="pick-empty" id="pickEmpty" style="display:none">
+    <div class="pick-empty-text" id="pickEmptyText"></div>
+    <button class="pick-add" id="pickEmptyAdd" type="button">+ Write this item</button>
+  </div>
+
+  <div class="pick-stage" id="pickDone" style="display:none">
+    <div class="pick-name">All done</div>
+    <div class="pick-pos" id="pickDoneCount"></div>
+    <div class="pick-done-list" id="pickDoneList"></div>
+    <div class="pick-btns">
+      <button class="pick-skip" id="pickRestart" type="button">Start again</button>
+      <button class="pick-add" id="pickOpenList" type="button">Open list</button>
+    </div>
+  </div>
+
+  <button class="pick-add pick-copy-full" id="pickCopy" type="button">Copy list</button>
+
+  <div class="pick-top" style="justify-content:center">
+    <button class="linkbtn" id="pickToList" type="button">Show full list</button>
+    <button class="linkbtn" id="pickToMaster" type="button">List</button>
+  </div>
+</div>
+
+<div class="pick-overlay" id="pickOverlay">
+  <div class="pick-sheet" id="pickSheet">
+    <div class="pick-sheet-name" id="pickSheetName"></div>
+    <input id="pickNameInput" type="text" placeholder="Type the item name" autocomplete="off" style="display:none">
+    <label>Quantity</label>
+    <div class="amount">
+      <button class="iconbtn" id="pickMinus" type="button">−</button>
+      <input id="pickAmount" type="number" readonly tabindex="-1" inputmode="none" min="0" max="99" value="0" aria-label="Quantity">
+      <button class="iconbtn" id="pickPlus" type="button">+</button>
+    </div>
+    <div class="unit-row" id="pickUnits">
+      <button type="button" data-unit="pcs">Pieces</button>
+      <button type="button" data-unit="box">Box</button>
+      <button type="button" data-unit="pack">Pack</button>
+      <button type="button" data-unit="kg">Kg</button>
+    </div>
+    <label>Size (optional)</label>
+    <div class="unit-row" id="pickSizes">
+      <button type="button" data-size="S">Small (S)</button>
+      <button type="button" data-size="L">Large (L)</button>
+    </div>
+    <div class="pick-btns">
+      <button class="pick-skip" id="pickBack" type="button">Back</button>
+      <button class="pick-add" id="pickConfirm" type="button">Add to list</button>
+    </div>
+  </div>
+</div>
+
+<!-- One bottom bar, the same in every layout -->
+<nav class="app-bar" id="appBar"><div class="bar-wrap">
+  <button id="abCurrent" type="button" aria-expanded="false"><span class="ico">🛒</span><span id="abCurText">Current list</span></button>
+  <button id="abLayout" type="button"><span class="ico">🧭</span>Layout</button>
+  <button id="abNew" type="button"><span class="ico">🆕</span>New list</button>
+  <button id="abCopy" type="button"><span class="ico">⧉</span>Copy</button>
+  <button id="abMode" type="button"><span class="ico" id="abModeIco">＋</span><span id="abModeText">Quick pick</span></button>
+  <button id="prepSelAll" type="button" class="prep-only"><span class="ico">☑</span>Select all</button>
+  <button id="prepUnselAll" type="button" class="prep-only"><span class="ico">☐</span>Unselect all</button>
+</div></nav>
+
+<!-- Floating current list: collapsible, with edit / remove like Pick mode -->
+<div class="float-cur collapsed" id="floatCur" role="dialog" aria-label="Current list">
+  <div class="fc-head">
+    <button type="button" class="fc-toggle" id="fcToggle" aria-expanded="false"><span id="fcArrow">▸</span><span>Current list</span><span class="fc-count" id="fcCount"></span></button>
+    <button type="button" class="fc-close" id="fcShare" aria-label="Share list" title="Share">↗</button>
+    <button type="button" class="fc-close" id="fcClose" aria-label="Close current list">✕</button>
+  </div>
+  <div class="fc-body" id="fcBody"></div>
+</div>
+
+<div class="layout-overlay" id="ovList" style="z-index:85">
+  <div class="layout-box">
+    <h2>Choose a list</h2>
+        <button class="layout-card" data-list="kitchen"><strong>Kitchen</strong></button>
+    <button class="layout-card" data-list="service"><strong>Service</strong></button>
+    <button class="layout-card" data-list="prepcheck"><strong>Preparation check</strong></button>
+    <button class="layout-keep" id="listKeep">Keep current list</button>
+  </div>
+</div>
+
+<div class="layout-overlay" id="ovLayout">
+  <div class="layout-box">
+    <h2>Choose your layout</h2>
+        <button class="layout-card" data-layout="list"><strong>Scroll</strong></button>
+    <button class="layout-card" data-layout="card"><strong>Pick</strong></button>
+    <button class="layout-card" data-layout="menu"><strong>Manual</strong></button>
+    <button class="layout-keep" id="layoutKeep">Keep current layout</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="masterBackdrop">
+  <div class="modal">
+    <h3>List</h3>
+        <div class="madd">
+      <input id="mAddInput" type="text" placeholder="Add a new master item…">
+      <button class="primary" id="mAddBtn">Add</button>
+    </div>
+    <div class="modal-actions">
+      <button id="mReset">Reset to default</button>
+      <button id="mImport">Import…</button>
+      <button class="primary" id="mClose">Done</button>
+    </div>
+    <div id="masterList"></div>
+  </div>
+</div>
+
+<div class="pick-overlay" id="importOverlay" style="z-index:70">
+  <div class="pick-sheet">
+    <div class="pick-sheet-name">Import master list</div>
+        <input type="file" id="importFile" accept=".txt,.csv,text/plain" class="import-file">
+    <textarea id="importText" class="import-text"></textarea>
+    <div class="pick-btns">
+      <button class="pick-skip" id="importCancel" type="button">Cancel</button>
+      <button class="pick-add" id="importAddNew" type="button">Add new items only</button>
+    </div>
+    <button class="danger" id="importReplace" type="button">Replace whole master list</button>
+  </div>
+</div>
+
+<div class="pick-overlay" id="placeOverlay" style="z-index:75">
+  <div class="pick-sheet">
+    <div class="pick-sheet-name">Where should it go?</div>
+    <p class="import-hint" id="placeHint"></p>
+    <label for="placeSelect">Position on the master list</label>
+    <select id="placeSelect" class="place-select"></select>
+    <div class="pick-btns">
+      <button class="pick-skip" id="placeCancel" type="button">Cancel</button>
+      <button class="pick-add" id="placeOk" type="button">Add here</button>
+    </div>
+  </div>
+</div>
+
+<div class="pick-overlay" id="confirmOverlay" style="z-index:90">
+  <div class="pick-sheet">
+    <div class="pick-sheet-name" id="confirmMsg"></div>
+    <div class="pick-btns">
+      <button class="pick-skip" id="confirmNo" type="button">Cancel</button>
+      <button class="danger" id="confirmYes" type="button">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="rename-ov" id="renameOv" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <div class="rename-box">
+    <h3 id="renameTitle">Rename</h3>
+    <input id="renameInput" type="text" maxlength="24" autocomplete="off" aria-label="New name">
+    <select id="renameCopy" hidden aria-label="Start from"></select>
+    <div class="rename-btns">
+      <button type="button" id="renameDelete" class="danger" hidden>Delete</button>
+      <button type="button" id="renameReset">Reset</button>
+      <button type="button" id="renameCancel">Cancel</button>
+      <button type="button" id="renameSave" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+
+
+/* Special mappings (normalized alias -> master sort key).
+   Virtual keys 45/47 sit between Dumpling Chicken(40) and Dumpling tofu(50). */
+const ALIAS = {
+  "white wine":520, "white wine cooking wine":520,
+  "gloves":330, "plastic gloves":330, "plastic glove":330,
+  "dishwashing sponge":420, "dishwashing sponges":420,
+  "dumpling veg":45, "dumpling vegs":45, "dumpling vegetable":45,
+  "kitchen dumplings":47, "dumpling kitchen":47, "kitchen dumpling":47,
+  "spring onion":870, "spring onion l":870, "spring onions":870, "sping onion":870, "sping oinion":870,
+  "spring onion s":880, "sping onion s":880,
+  "pimenta green":850, "pimenta red":860,
+  "nata milk":695,
+  "burber bun":610,
+  "cheese powder":640, "cheese powder cheese chicken":640, "cheese powder for chicken cheese":640, "cheese powder for chickens cheese":640,
+  "fish saengsungas":720, "fish saengsungas lemon":720,
+  "fried shrimps":700, "fried shrimp":700,
+  "fried sweet potatoes":710,
+  "kitchen towels":210, "kitchen towel":210,
+  "rice":140, "tuna can":170, "tuna cans":170
+};
+
+/* ---------- Editable master list ---------- */
+// Virtual slots: items that live between master items but aren't master entries
+const VIRTUAL = [["v_dveg", 45], ["v_kdumpling", 47]];
+const keyToDefaultId = {};
+DEFAULT_MASTER.forEach(([, k], i) => keyToDefaultId[k] = "m" + i);
+const virtualId = { 45: "v_dveg", 47: "v_kdumpling" };
+const ALIAS_IDS = {};
+for (const s in ALIAS) ALIAS_IDS[s] = keyToDefaultId[ALIAS[s]] || virtualId[ALIAS[s]];
+
+const DEFAULT_MASTER_SERVICE = [
+  ["Seoul chicken sticker", 1],
+  ["Bottle opener", 2],
+  ["Battery AA", 3],
+  ["Battery AAA", 4],
+  ["Notepad", 5],
+  ["MB paper", 6],
+  ["POS paper", 7],
+  ["Ducktape refill", 8],
+  ["Stapler refill", 9],
+  ["Pen", 10],
+  ["Mop refill", 11],
+  ["Garbage bag 50L", 12],
+  ["Wet tissue", 13],
+  ["Toilet paper", 14],
+  ["Toilet hand paper", 15],
+  ["Napkin", 16],
+  ["Toothpick", 17],
+  ["Coffee stick", 18],
+  ["Chapstick", 19],
+  ["Toilet cleaning spray", 20],
+  ["Floor cleaner liquid", 21],
+  ["Hand cleaner liquid", 22],
+  ["Glass cleaner spray", 23],
+  ["Jameson whiskey", 24],
+  ["Alandera box Red", 25],
+  ["Alandera box White", 26],
+  ["Alandera bottle Red", 27],
+  ["Alandera bottle White", 28],
+  ["Water", 29],
+  ["Sparkling water Carvalhelhos", 30],
+  ["Pedras", 31],
+  ["Schweppes ginger ale", 32],
+  ["Schweppes original", 33],
+  ["Superbock bottle", 34],
+  ["Superbock barril", 35],
+  ["Somersby", 36],
+  ["Yogurt sauce", 37],
+  ["Sugar stick", 38],
+  ["Sweetner/ Adoçante", 39],
+  ["Coffee", 40],
+  ["Decaf coffee", 41],
+  ["Green tea", 42],
+  ["Tilia tea", 43],
+  ["Black tea", 44],
+  ["Cidreira tea", 45],
+  ["Coca-cola", 46],
+  ["Coca-cola zero", 47],
+  ["Ice tea peach", 48],
+  ["Ice tea manga", 49],
+  ["Sprite", 50],
+  ["Fanta", 51],
+  ["Ice", 52],
+  ["Mint", 53],
+  ["Lemon", 54],
+  ["Lime", 55],
+  ["Orange", 56],
+  ["Jasmine tea", 57],
+  ["Korean coffee", 58],
+  ["Cass", 59],
+  ["Makgeoli", 60],
+  ["Soju peach", 61],
+  ["Soju green grape", 62],
+  ["Soju apple", 63],
+  ["Soju plum", 64],
+  ["Soju strawberry", 65],
+  ["Soju blueberry", 66],
+  ["Soju pineapple", 67],
+  ["Soju yuza", 68],
+  ["Bongbong", 69],
+  ["Cocopalm", 70],
+  ["Sogria", 71],
+  ["Limeade", 72],
+  ["Ginger lemonade", 73],
+  ["Takeaway paper bag L", 74],
+  ["Takeaway paper bag S", 75],
+  ["Takeaway beer cup", 76],
+  ["Takeaway tea cup", 77],
+];
+const LIST_NAMES = { kitchen: "Kitchen", service: "Service" };
+let LIST = "kitchen";
+let listFlow = "start";
+let CUSTOM_LISTS = [];
+try {
+  const cl = JSON.parse(localStorage.getItem("gl-custom-lists"));
+  if (Array.isArray(cl)) CUSTOM_LISTS = cl.filter(c => c && typeof c.id === "string" && typeof c.name === "string");
+} catch (err) {}
+try {
+  if (!localStorage.getItem("gl-gangnam-added")) {
+    if (!CUSTOM_LISTS.some(c => c.id === "gangnam")) CUSTOM_LISTS.push({ id: "gangnam", name: "Bring from Gangnam" });
+    localStorage.setItem("gl-custom-lists", JSON.stringify(CUSTOM_LISTS));
+    localStorage.setItem("gl-gangnam-added", "1");
+  }
+} catch (err) {}
+try {
+  if (!CUSTOM_LISTS.some(c => c.id === "gangnam-service")) {
+    CUSTOM_LISTS.push({ id: "gangnam-service", name: "Service", parent: "gangnam", hidden: true });
+    localStorage.setItem("gl-custom-lists", JSON.stringify(CUSTOM_LISTS));
+  }
+} catch (err) {}
+try {
+  if (!localStorage.getItem("gl-gangsvc-reset-1")) {
+    ["glist-master-gangnam-service", "glist-state-gangnam-service", "glist-last-gangnam-service"].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("gl-gangsvc-reset-1", "1");
+  }
+} catch (err) {}
+function keyFor(id, base) { return id === "kitchen" ? base : base + "-" + id; }
+try { const sv = localStorage.getItem("gl-list"); if (sv === "service" || sv === "kitchen" || CUSTOM_LISTS.some(c => c.id === sv)) LIST = sv; } catch (err) {}
+function listKey(base) { return LIST === "kitchen" ? base : base + "-" + LIST; }
+function sharedPath() { if (LIST === "gangnam-service") return "lists/gangnam-service-v2"; return LIST === "kitchen" ? "lists/main" : "lists/" + LIST; }
+let master = loadMaster();
+let KEYS = {};
+function loadMaster() {
+  try {
+    const d = JSON.parse(localStorage.getItem(listKey("glist-master")));
+    if (Array.isArray(d) && d.length && d.every(it => it && it.id && typeof it.n === "string" && typeof it.k === "number")) return d;
+  } catch (e) { /* use default */ }
+  return defaultMasterFor(LIST);
+}
+const GANGNAM_SEED = ["Soja", "Picante", "Extra picante", "Donkas", "TTB", "Bibim", "TTK", "Jeyuk", "Gunjung", "DGJ", "Ervas", "Rice cake (long)", "Rice cake (flat)", "Alface", "Kimchi", "Dumpling chicken", "Dumpling veg", "French fries", "Jeyuk meat", "Buldak", "Ramyeon", "Sugar", "Vinegar", "Worcester sauce", "Chicken stock", "MSG", "Korean red chili powder", "Chinese soja", "Garlic"];
+function defaultMasterFor(list) {
+  if (list === "gangnam") return GANGNAM_SEED.map((n, i) => ({ id: "g" + i, n: n, k: (i + 1) * 10 }));
+  if (list === "kitchen") return DEFAULT_MASTER.map((x, i) => ({ id: "m" + i, n: x[0], k: x[1] }));
+  if (list === "service") return DEFAULT_MASTER_SERVICE.map((x, i) => ({ id: "s" + i, n: x[0], k: x[1] }));
+  return []; // new lists start empty (or as a copy, see createList)
+}
+function saveMaster() { localStorage.setItem(listKey("glist-master"), JSON.stringify(master)); pushShared(); }
+function refreshKeys() {
+  KEYS = {};
+  for (const it of master) KEYS[it.id] = it.k;
+  for (const [id, k] of VIRTUAL) KEYS[id] = k;
+}
+function masterSorted() { return [...master].sort((a, b) => a.k - b.k); }
+function mutateMaster(fn) {
+  fn();
+  saveMaster(); refreshKeys();
+  // shopping entries pointing at a removed master item become unknown
+  for (const e of state) {
+    if (e.k !== null && KEYS[e.k] === undefined) { e.k = null; if (e.ord === undefined) e.ord = unknownCounter++; }
+  }
+  save(); render(); renderMasterModal(); refreshPlaceholder();
+}
+refreshKeys();
+
+/* ---------- Normalization & fuzzy matching ---------- */
+function norm(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, " ").trim();
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n+1}, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function sim(a, b) {
+  if (!a && !b) return 1;
+  return 1 - lev(a, b) / Math.max(a.length, b.length);
+}
+function wordSim(a, b) {
+  if (a === b) return 1;
+  const s = sim(a, b);
+  if (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a))) return Math.max(s, 0.8);
+  return s;
+}
+function scoreMatch(qn, cn) {
+  const qt = qn.split(" "), ct = cn.split(" ");
+  let score = sim(qn, cn);
+  // full-word prefix match (query words match the first master words)
+  let prefix = true;
+  for (let i = 0; i < qt.length; i++) {
+    if (i >= ct.length || wordSim(qt[i], ct[i]) < 0.7) { prefix = false; break; }
+  }
+  if (prefix) score = Math.max(score, qt.length === ct.length ? 0.95 : 0.85);
+  // all query words found anywhere in the master name
+  let contains = true;
+  for (const qw of qt) {
+    if (!ct.some(cw => wordSim(qw, cw) >= 0.75)) { contains = false; break; }
+  }
+  if (contains) score = Math.max(score, 0.7);
+  // all master words found inside the query (e.g. "tuna can" -> "Tuna")
+  let revContains = true;
+  for (const cw of ct) {
+    if (!qt.some(qw => wordSim(qw, cw) >= 0.75)) { revContains = false; break; }
+  }
+  if (revContains) score = Math.max(score, 0.68);
+  return score;
+}
+function matchItem(text) {
+  const qn = norm(text);
+  if (!qn) return null;
+  if (ALIAS_IDS[qn] !== undefined) return { id: ALIAS_IDS[qn] };
+  let best = null, bestScore = 0.65; // threshold; earlier master items win ties
+  for (const it of masterSorted()) {
+    const s = scoreMatch(qn, norm(it.n));
+    if (s > bestScore) { bestScore = s; best = it.id; }
+  }
+  return best === null ? null : { id: best };
+}
+
+/* ---------- Quantity extraction ---------- */
+function splitQty(raw) {
+  let text = raw.trim(), qty = "";
+  let m = text.match(/[([{]\s*([^)\]}]+)\s*[)\]}]\s*$/);
+  if (m) {
+    const inner = m[1].trim();
+    if (/\d/.test(inner) || /^(l|m|s|xl)$/i.test(inner)) {
+      qty = "(" + inner + ")";
+      text = text.slice(0, m.index).trim();
+    }
+  }
+  if (!qty) {
+    m = text.match(/\s(-?\d+(?:[.,]\d+)?\s*(?:kg|kgs|g|gr|gram|grams|l|lt|ltr|ml|un|unidades|pcs|pieces|box|packs?|x)?)$/i);
+    if (m) { qty = m[1].trim(); text = text.slice(0, m.index).trim(); }
+  }
+  return { text: text || raw.trim(), qty };
+}
+
+/* ---------- State ---------- */
+let state = [];       // {k: master item id or null, text, qty, ord?}
+let unknownCounter = 0;
+
+function save() { localStorage.setItem(listKey("glist-state"), JSON.stringify({state, unknownCounter})); pushShared(); }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(listKey("glist-state")));
+    if (d && Array.isArray(d.state)) { state = d.state; unknownCounter = d.unknownCounter || 0; }
+  } catch (e) { /* fresh start */ }
+  // migrate old numeric master keys to stable ids
+  for (const e of state) {
+    if (typeof e.k === "number") e.k = keyToDefaultId[e.k] || virtualId[e.k] || null;
+    if (e.k === null && e.ord === undefined) e.ord = unknownCounter++;
+  }
+}
+
+function sectionOf(k) {
+  if (k < 30) return 0; if (k < 120) return 1; if (k < 190) return 2;
+  if (k < 460) return 3; if (k < 610) return 4; if (k < 700) return 5;
+  if (k < 740) return 6; if (k < 780) return 7; return 8;
+}
+
+function rejoinQty(raw, qty) {
+  // strip any trailing amount/size from raw, then attach the new one
+  let base = raw;
+  let m = base.match(/[([{]\s*([^)\]}]+)\s*[)\]}]\s*$/);
+  if (m && (/\d/.test(m[1]) || /^(l|m|s|xl)$/i.test(m[1]))) base = base.slice(0, m.index).trim();
+  else {
+    m = base.match(/\s\d+(?:[.,]\d+)?\s*(?:kg|kgs|g|gr|gram|grams|l|lt|ltr|ml|un|unidades|pcs|pieces|x)?$/i);
+    if (m) base = base.slice(0, m.index).trim();
+  }
+  if (!qty) return base;
+  return base + (qty.startsWith("(") ? qty : " " + qty);
+}
+function setQty(e, qty) {
+  const raw0 = e.raw !== undefined ? e.raw : e.text + (e.qty ? (e.qty.startsWith("(") ? e.qty : " " + e.qty) : "");
+  e.qty = qty || "";
+  e.raw = rejoinQty(raw0, e.qty);
+}
+function addItem(raw) {
+  const { text, qty } = splitQty(raw);
+  const m = matchItem(text);
+  if (m) {
+    const ex = state.find(e => e.k === m.id);
+    if (ex) { if (qty) setQty(ex, qty); return; }
+    state.push({ k: m.id, text, qty, raw: raw.trim() });
+  } else {
+    const n = norm(text);
+    const ex = state.find(e => e.k === null && norm(e.text) === n);
+    if (ex) { if (qty) setQty(ex, qty); return; }
+    state.push({ k: null, text, qty, raw: raw.trim(), ord: unknownCounter++ });
+  }
+}
+function removeItem(raw) {
+  const { text } = splitQty(raw);
+  const m = matchItem(text);
+  let idx = -1;
+  if (m) idx = state.findIndex(e => e.k === m.id);
+  if (idx === -1) {
+    const n = norm(text);
+    idx = state.findIndex(e => norm(e.text) === n);
+  }
+  if (idx === -1) {
+    idx = state.findIndex(e => norm(e.text).includes(n) || n.includes(norm(e.text)));
+  }
+  if (idx !== -1) { setStar(state[idx].text, false); state.splice(idx, 1); }
+}
+function changeQty(itemRaw, qtyRaw) {
+  const { text } = splitQty(itemRaw);
+  const m = matchItem(text);
+  const qty = qtyRaw.trim().replace(/^[([{]\s*|\s*[)\]}]$/g, "");
+  const q = /^\d/.test(qty) && !/[([{]/.test(qtyRaw.trim()) ? qty : "(" + qty + ")";
+  const rawLine = text + (q.startsWith("(") ? q : " " + q);
+  if (m) {
+    const ex = state.find(e => e.k === m.id);
+    if (ex) setQty(ex, q); else state.push({ k: m.id, text, qty: q, raw: rawLine });
+  } else {
+    const n = norm(text);
+    const ex = state.find(e => e.k === null && norm(e.text) === n);
+    if (ex) setQty(ex, q); else state.push({ k: null, text, qty: q, raw: rawLine, ord: unknownCounter++ });
+  }
+}
+
+function processLine(line) {
+  let m;
+  if ((m = line.match(/^new list\s*$/i)) || (m = line.match(/^new list[:\-]\s*$/i))) { state = []; return; }
+  if ((m = line.match(/^take out\s+(.+)$/i)) || (m = line.match(/^remove\s+(.+)$/i))) { removeItem(m[1]); return; }
+  if ((m = line.match(/^(?:change|update)\s+(.+?)\s+(?:to|qty|quantity(?:\s+to)?)\s+(.+)$/i))) { changeQty(m[1], m[2]); return; }
+  if ((m = line.match(/^(add|move)\s+(.+?)\s+(after|before)\s+(.+)$/i))) {
+    placeFromText(m[1].toLowerCase(), m[2], m[3].toLowerCase(), m[4]); return;
+  }
+  if (line.trim()) addItem(line);
+}
+function processInput(text) {
+  text.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(processLine);
+  save(); render();
+}
+
+/* ---------- Rendering ---------- */
+const listEl = document.getElementById("list");
+const countEl = document.getElementById("count");
+
+function sortFor(e) {
+  if (e.sort !== undefined) return e.sort;
+  if (e.k === null || KEYS[e.k] === undefined) return -100000 - (e.ord || 0);
+  return KEYS[e.k];
+}
+function sectionOfKey(e) { return (e.k === null || KEYS[e.k] === undefined) ? -1 : sectionOf(KEYS[e.k]); }
+function effSec(e) { return e.sec !== undefined ? e.sec : sectionOfKey(e); }
+function buildGroups(items) {
+  const groups = [];
+  let cur = null, curSec = Infinity;
+  for (const e of items) {
+    const s = effSec(e);
+    if (s !== curSec) { cur = []; groups.push(cur); curSec = s; }
+    cur.push(e);
+  }
+  return groups;
+}
+function sortedState() {
+  return [...state].sort((a, b) => sortFor(a) - sortFor(b));
+}
+function commitShoppingMove(t, i) {
+  const items = sortedState();
+  const e = items[i];
+  if (!e) return;
+  const rest = items.slice(); rest.splice(i, 1); rest.splice(t, 0, e);
+  const prev = rest[t - 1], next = rest[t + 1];
+  if (!prev && !next) return;
+  if (prev && next) e.sort = (sortFor(prev) + sortFor(next)) / 2;
+  else if (prev) e.sort = sortFor(prev) + 0.001;
+  else e.sort = sortFor(next) - 0.001;
+  e.sec = effSec(prev || next);
+  save(); render();
+}
+function commitMasterMove(t, i) {
+  mutateMaster(() => {
+    const arr = masterSorted();
+    const it = arr[i];
+    if (!it) return;
+    const rest = arr.slice(); rest.splice(i, 1); rest.splice(t, 0, it);
+    const prev = rest[t - 1], next = rest[t + 1];
+    if (!prev && !next) return;
+    if (prev && next) it.k = (prev.k + next.k) / 2;
+    else if (prev) it.k = prev.k + 5;
+    else it.k = next.k - 5;
+  });
+}
+function attachDrag(grip, row, container, commit) {
+  grip.addEventListener("pointerdown", ev => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    ev.preventDefault();
+    const rows = Array.from(container.querySelectorAll(".item"));
+    const i = rows.indexOf(row);
+    if (i === -1) return;
+    const rects = rows.map(r => r.getBoundingClientRect());
+    const centers = rects.map(r => r.top + r.height / 2);
+    const dragH = rects[i].height + 4;
+    let target = i, active = false;
+    const startY = ev.clientY;
+    try { grip.setPointerCapture(ev.pointerId); } catch (err) {}
+    const move = e => {
+      const dy = e.clientY - startY;
+      if (!active) {
+        if (Math.abs(dy) < 6) return;
+        active = true;
+        row.style.animation = "none";
+        row.classList.add("dragging");
+      }
+      e.preventDefault();
+      row.style.transform = "translateY(" + dy + "px)";
+      const c = centers[i] + dy;
+      let cnt = 0;
+      rows.forEach((r, p) => { if (p !== i && centers[p] < c) cnt++; });
+      target = cnt;
+      rows.forEach((r, p) => {
+        if (p === i) return;
+        let shift = 0;
+        if (i < target && p > i && p <= target) shift = -dragH;
+        else if (i > target && p >= target && p < i) shift = dragH;
+        r.style.transform = shift ? "translateY(" + shift + "px)" : "";
+      });
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      grip.removeEventListener("pointercancel", up);
+      rows.forEach(r => { r.classList.remove("dragging"); r.style.transform = ""; });
+      if (active && target !== i) commit(target, i);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+    grip.addEventListener("pointercancel", up);
+  });
+}
+function findEntry(text) {
+  const m = matchItem(text);
+  if (m) { const ex = state.find(e => e.k === m.id); if (ex) return ex; }
+  const n = norm(text);
+  return state.find(e => norm(e.text) === n) || null;
+}
+// Put e between prev and next in the current order (either may be missing).
+function placeBetween(e, prev, next) {
+  if (prev && next) e.sort = (sortFor(prev) + sortFor(next)) / 2;
+  else if (prev) e.sort = sortFor(prev) + 0.001;
+  else if (next) e.sort = sortFor(next) - 0.001;
+  else return;
+  e.sec = effSec(prev || next);
+}
+// Put e directly before or after an anchor item.
+function placeAround(e, anchor, where) {
+  const rest = sortedState().filter(x => x !== e);
+  const i = rest.indexOf(anchor);
+  if (i === -1) return;
+  const at = where === "after" ? i + 1 : i;
+  placeBetween(e, rest[at - 1], rest[at]);
+}
+function placeFromText(verb, itemText, where, anchorText) {
+  const anchor = findEntry(splitQty(anchorText).text);
+  if (!anchor) return;
+  if (verb === "add") addItem(itemText);
+  const e = findEntry(splitQty(itemText).text);
+  if (!e || e === anchor) return;
+  placeAround(e, anchor, where);
+}
+let moveMode = null;   // item currently being moved to a chosen gap
+function placeAtSlot(idx) {
+  const e = moveMode;
+  const rest = sortedState().filter(x => x !== e);
+  placeBetween(e, rest[idx - 1], rest[idx]);
+  moveMode = null; save(); render();
+}
+// Master-list suggestions for a typed line (same matching as the main box)
+function suggestFor(line) {
+  const qn = norm(line);
+  if (!qn) return [];
+  const scored = [];
+  for (const it of masterSorted()) {
+    let s = scoreMatch(qn, norm(it.n));
+    for (const alias in ALIAS_IDS) {
+      if (ALIAS_IDS[alias] === it.id) s = Math.max(s, scoreMatch(qn, alias) * 0.98);
+    }
+    if (s >= 0.45) scored.push({ it, s });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  return scored.slice(0, 6).map(x => x.it);
+}
+
+function startEdit(e, nameSpan) {
+  const row = nameSpan.closest(".item");
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "edit-inp";
+  inp.value = display(e);
+  inp.setAttribute("autocomplete", "off");
+  nameSpan.textContent = "";
+  nameSpan.appendChild(inp);
+
+  // Suggestion panel shown right under the item being edited
+  const panel = document.createElement("div");
+  panel.className = "edit-sug";
+  row.after(panel);
+
+  let sugs = [], active = -1, blurTimer = null;
+  const renderSugs = () => {
+    panel.innerHTML = "";
+    sugs.forEach((it, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sug" + (i === active ? " active" : "");
+      b.textContent = it.n;
+      b.addEventListener("pointerdown", ev => ev.preventDefault()); // keep the input focused
+      b.onclick = () => {
+        clearTimeout(blurTimer);            // don't commit the old text
+        inp.value = it.n;
+        inp.focus();
+        refresh();
+      };
+      panel.appendChild(b);
+    });
+    panel.style.display = sugs.length ? "" : "none";
+  };
+  const refresh = () => {
+    sugs = suggestFor(splitQty(inp.value).text);
+    active = -1;
+    renderSugs();
+  };
+  refresh();
+
+  let done = false;
+  const finish = commit => {
+    if (done) return;
+    done = true;
+    if (commit && inp.value.trim()) {
+      e.raw = inp.value.trim();
+      const sp = splitQty(e.raw);
+      e.text = sp.text;
+      e.qty = sp.qty;
+      // Re-match the new wording so the item goes back to its master-list place
+      const m = matchItem(sp.text);
+      e.k = m ? m.id : null;
+      delete e.sort; delete e.sec;            // drop any manual position
+      if (e.k === null && e.ord === undefined) e.ord = unknownCounter++;
+      // If the new wording duplicates another entry, merge into that one
+      const n = norm(sp.text);
+      const dup = state.find(x => x !== e &&
+        (m ? x.k === m.id : (x.k === null && norm(x.text) === n)));
+      if (dup) {
+        if (e.qty) setQty(dup, e.qty);
+        state.splice(state.indexOf(e), 1);
+      }
+    }
+    save(); render();
+    if (pendingRemote) applyRemote(pendingRemote);
+  };
+
+  inp.addEventListener("input", refresh);
+  inp.addEventListener("keydown", ev => {
+    if (ev.isComposing) return;
+    if (ev.key === "ArrowDown" && sugs.length) {
+      ev.preventDefault(); active = Math.min(active + 1, sugs.length - 1); renderSugs();
+    } else if (ev.key === "ArrowUp" && sugs.length) {
+      ev.preventDefault(); active = Math.max(active - 1, -1); renderSugs();
+    } else if (ev.key === "Tab" && sugs.length) {
+      ev.preventDefault(); inp.value = sugs[Math.max(active, 0)].n; refresh();
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      if (active >= 0 && sugs[active]) inp.value = sugs[active].n;
+      finish(true);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault(); finish(false);
+    }
+  });
+  inp.addEventListener("blur", () => { blurTimer = setTimeout(() => finish(true), 150); });
+  inp.addEventListener("focus", () => clearTimeout(blurTimer));
+  inp.focus();
+  inp.select();
+}
+
+/* ---------- Recommended stars (per list) ---------- */
+function starsKey(scope) { return "gl-stars-" + (scope || LIST); }
+function starKey(text) { return String(text).trim().toLowerCase(); }
+function starSet(scope) { try { return JSON.parse(localStorage.getItem(starsKey(scope))) || []; } catch (e) { return []; } }
+function isStarred(text, scope) { return starSet(scope).indexOf(starKey(text)) !== -1; }
+function toggleStar(text, scope) {
+  const a = starSet(scope), k = starKey(text), i = a.indexOf(k);
+  if (i === -1) a.push(k); else a.splice(i, 1);
+  try { localStorage.setItem(starsKey(scope), JSON.stringify(a)); } catch (e) {}
+}
+function setStar(text, on, scope) {
+  const a = starSet(scope), k = starKey(text), i = a.indexOf(k);
+  if (on && i === -1) a.push(k);
+  if (!on && i !== -1) a.splice(i, 1);
+  try { localStorage.setItem(starsKey(scope), JSON.stringify(a)); } catch (e) {}
+}
+let starPending = null;   // name of a master item whose star is waiting for the amount prompt
+function masterStarTap(it) {
+  if (isStarred(it.n)) {
+    setStar(it.n, false);
+    state = state.filter(e => e.k !== it.id);
+    save(); render(); renderPick(); renderFloatCur(); renderMasterModal();
+    return;
+  }
+  starPending = it.n;
+  openPickSheet(it);
+}
+function listStarTap(e) {
+  const name = display(e);
+  if (isStarred(name)) {
+    setStar(name, false);
+    state = state.filter(x => x !== e);
+    save(); render(); renderPick(); renderFloatCur();
+    return;
+  }
+  setStar(name, true);
+  openEditSheet(e);
+}
+function starMark(on, onRemove) {
+  const s = document.createElement("span");
+  s.className = "star-mark"; s.textContent = "\u2605"; s.title = "Recommended";
+  s.hidden = !on;
+  if (onRemove) {
+    s.classList.add("star-tap");
+    s.setAttribute("role", "button"); s.setAttribute("aria-label", "Remove recommendation");
+    s.addEventListener("click", function (ev) { ev.stopPropagation(); onRemove(); });
+  }
+  return s;
+}
+function starButton(on, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ibtn starbtn" + (on ? " on" : "");
+  b.textContent = on ? "\u2605" : "\u2606";
+  b.title = on ? "Remove recommendation" : "Recommend";
+  b.setAttribute("aria-label", b.title);
+  b.onclick = onClick;
+  return b;
+}
+function display(e) {
+  return e.raw !== undefined ? e.raw : e.text + (e.qty ? " " + e.qty : "");
+}
+
+function render() {
+  renderFloatCur();
+  const items = sortedState();
+  countEl.textContent = items.length ? items.length + (items.length === 1 ? " item" : " items") : "";
+  listEl.innerHTML = "";
+  if (!items.length) {
+    moveMode = null;
+    listEl.innerHTML = '<div class="empty">Your list is empty.</div>';
+    const lo = lastOrderButton(); if (lo) listEl.appendChild(lo);
+    return;
+  }
+  if (moveMode && !items.includes(moveMode)) moveMode = null;
+  if (moveMode) {
+    const bar = document.createElement("div");
+    bar.className = "move-bar";
+    const t = document.createElement("span");
+    t.textContent = "Tap a gap to move \u201c" + display(moveMode) + "\u201d";
+    const c = document.createElement("button");
+    c.className = "linkbtn"; c.textContent = "Cancel";
+    c.onclick = () => { moveMode = null; render(); };
+    bar.append(t, c);
+    listEl.appendChild(bar);
+  }
+  const slot = idx => {
+    const s = document.createElement("div");
+    s.className = "slot"; s.textContent = "Place here";
+    s.onclick = () => placeAtSlot(idx);
+    return s;
+  };
+  const numOf = new Map(masterSorted().map((it, i) => [it.id, i + 1]));
+  let rIdx = 0, restIdx = 0;
+  for (const g of buildGroups(items)) {
+    const div = document.createElement("div");
+    div.className = "group";
+    for (const e of g) {
+      if (moveMode && e !== moveMode) div.appendChild(slot(restIdx));
+      if (e !== moveMode) restIdx++;
+      const row = document.createElement("div");
+      row.className = "item";
+      row.style.animationDelay = Math.min(rIdx++ * 20, 320) + "ms";
+      const grip = document.createElement("span");
+      grip.className = "grip"; grip.textContent = "⠿"; grip.title = "Drag to move";
+      row.appendChild(grip);
+      attachDrag(grip, row, listEl, commitShoppingMove);
+      const num = document.createElement("span");
+      num.className = "num";
+      const pos = numOf.get(e.k);
+      num.textContent = pos !== undefined ? pos : "–";
+      num.title = pos !== undefined ? "Position in master list" : "Not in master list";
+      row.appendChild(num);
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = display(e);
+      name.title = "Tap to edit";
+      name.addEventListener("click", () => { if (!moveMode) openEditSheet(e); });
+      row.appendChild(name);
+      const starOn = isStarred(display(e));
+      row.appendChild(starMark(starOn, () => listStarTap(e)));
+      if (e.k === null) {
+        const tag = document.createElement("span");
+        tag.className = "unknown-tag";
+        tag.textContent = "not in master";
+        row.appendChild(tag);
+      }
+      const mk = (label, title, fn, rm, extra) => {
+        const b = document.createElement("button");
+        b.className = "ibtn" + (rm ? " rm" : "") + (extra ? " " + extra : "");
+        b.title = title; b.textContent = label;
+        b.onclick = fn;
+        row.appendChild(b);
+      };
+      mk("⇅", "Move to another spot", () => { moveMode = e; render(); }, false, "mvbtn");
+      if (!starOn) mk("\u2606", "Recommend", () => listStarTap(e), false, "starbtn");
+      mk("✎", "Edit", () => openEditSheet(e));
+      mk("✕", "Take out", () => removeEntry(e), true);
+      div.appendChild(row);
+    }
+    listEl.appendChild(div);
+  }
+  if (moveMode) listEl.appendChild(slot(restIdx));
+}
+
+function plainText() {
+  const items = sortedState();
+  if (!items.length) return "";
+  // No blank lines between master-list sections.
+  // Only one blank line: between unknown items and the master-list items.
+  const firstKnown = items.findIndex(e => effSec(e) !== -1);
+  if (firstKnown > 0) {
+    return items.slice(0, firstKnown).map(display).join("\n")
+      + "\n\n"
+      + items.slice(firstKnown).map(display).join("\n");
+  }
+  return items.map(display).join("\n");
+}
+
+/* ---------- UI wiring ---------- */
+const inputEl = document.getElementById("input");
+const TOUCH = window.matchMedia("(pointer: coarse)"); // phones/tablets: Enter = new line
+function refreshPlaceholder() {
+  inputEl.placeholder = masterSorted().map(it => it.n).join("\n");
+}
+function submitTyped() {
+  if (inputEl.value.trim()) { processInput(inputEl.value); inputEl.value = ""; }
+  hideSuggestions();
+}
+document.getElementById("btnSend").onclick = submitTyped;
+
+/* ---------- Autocomplete ---------- */
+const sugPanel = document.getElementById("sugPanel");
+let sugItems = [], sugActive = -1;
+function currentQuery() {
+  const pos = inputEl.selectionStart;
+  const before = inputEl.value.slice(0, pos);
+  return before.slice(before.lastIndexOf("\n") + 1);
+}
+function hideSuggestions() {
+  sugPanel.classList.remove("open");
+  sugPanel.innerHTML = "";
+  sugItems = []; sugActive = -1;
+}
+function highlightSug() {
+  Array.from(sugPanel.children).forEach((b, i) => b.classList.toggle("active", i === sugActive));
+}
+function updateSuggestions() {
+  const line = currentQuery();
+  const qn = norm(line);
+  hideSuggestions();
+  if (!qn || /^new list\b/i.test(line) || /^(take out|remove|change|update)\b/i.test(line)) return;
+  const scored = [];
+  for (const it of masterSorted()) {
+    let s = scoreMatch(qn, norm(it.n));
+    for (const alias in ALIAS_IDS) {
+      if (ALIAS_IDS[alias] === it.id) s = Math.max(s, scoreMatch(qn, alias) * 0.98);
+    }
+    if (s >= 0.45) scored.push({ it, s });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  sugItems = scored.slice(0, 6).map(x => x.it);
+  if (!sugItems.length) return;
+  sugItems.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sug";
+    b.textContent = it.n;
+    b.addEventListener("pointerdown", ev => ev.preventDefault());
+    b.onclick = () => acceptSuggestion(it.n);
+    sugPanel.appendChild(b);
+  });
+  const hint = document.createElement("div");
+  hint.className = "sug-hint";
+  hint.textContent = "↑ ↓ to choose · Tab to accept · Esc to close";
+  sugPanel.appendChild(hint);
+  sugPanel.classList.add("open");
+}
+function acceptSuggestion(name) {
+  const pos = inputEl.selectionStart;
+  const before = inputEl.value.slice(0, pos);
+  const lineStart = before.lastIndexOf("\n") + 1;
+  inputEl.value = before.slice(0, lineStart) + name + inputEl.value.slice(pos);
+  const newPos = lineStart + name.length;
+  inputEl.focus();
+  inputEl.setSelectionRange(newPos, newPos);
+  hideSuggestions();
+}
+inputEl.addEventListener("input", updateSuggestions);
+inputEl.addEventListener("blur", () => setTimeout(hideSuggestions, 150));
+inputEl.addEventListener("keydown", e => {
+  if (sugPanel.classList.contains("open")) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      sugActive = Math.min(sugActive + 1, sugItems.length - 1);
+      highlightSug(); return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      sugActive = sugActive > 0 ? sugActive - 1 : -1;
+      highlightSug(); return;
+    }
+    if ((e.key === "Tab" || (e.key === "Enter" && sugActive >= 0)) && sugItems.length) {
+      e.preventDefault();
+      acceptSuggestion(sugItems[Math.max(sugActive, 0)].n);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      hideSuggestions();
+      return;
+    }
+  }
+  if (e.isComposing) return;
+  if (e.key === "Enter" && !e.shiftKey && !TOUCH.matches) {
+    e.preventDefault();
+    submitTyped();
+  }
+});
+document.getElementById("btnNew").onclick = () => {
+  if (!state.length) { showToast("Your list is already empty"); return; }
+  const n = state.length;
+  askConfirm("Start a new list? This clears all " + n + (n === 1 ? " item" : " items") + " from your current list.", () => {
+    const previous = state.slice();
+    if (window.saveHistoryNow) window.saveHistoryNow("New list");
+    rememberLastOrder();
+    state = []; save(); render(); renderPick();
+    showToast("New list started", { label: "Undo", fn: () => { if (!state.length) { state = previous; save(); render(); renderPick(); } } });
+  });
+};
+document.getElementById("btnCopy").onclick = async () => {
+  const t = plainText();
+  if (!t) { showToast("Nothing to copy"); return; }
+  rememberLastOrder();
+  try { await navigator.clipboard.writeText(t); showToast("List copied"); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); showToast("List copied");
+  }
+};
+function showToast(msg, action) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.toggle("has-action", !!action);
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = action.label;
+    b.onclick = () => { t.classList.remove("show"); action.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), action ? 5500 : 1600);
+}
+
+/* ---------- Undo for removals, last order, share ---------- */
+function removeEntry(e) {
+  const i = state.indexOf(e);
+  if (i < 0) return;
+  const wasStarred = isStarred(display(e));
+  state.splice(i, 1); setStar(display(e), false); save(); render(); renderPick(); renderFloatCur();
+  showToast("Removed " + display(e), { label: "Undo", fn: () => {
+    if (state.includes(e)) return;
+    state.splice(Math.min(i, state.length), 0, e);
+    if (wasStarred) setStar(display(e), true);
+    save(); render(); renderPick(); renderFloatCur();
+  } });
+}
+function rememberLastOrder() {
+  if (!state.length) return;
+  try { localStorage.setItem(listKey("glist-last"), JSON.stringify(state)); } catch (err) {}
+}
+function lastOrder() {
+  try { const d = JSON.parse(localStorage.getItem(listKey("glist-last"))); return Array.isArray(d) && d.length ? d : null; }
+  catch (err) { return null; }
+}
+function useLastOrder() {
+  const d = lastOrder();
+  if (!d || state.length) return;
+  state = d.map(x => Object.assign({}, x)); save(); render(); renderPick();
+  showToast("Last order loaded · " + d.length + (d.length === 1 ? " item" : " items"));
+}
+function lastOrderButton() {
+  const d = lastOrder();
+  if (!d) return null;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "last-order";
+  b.textContent = "↻ Start from last order (" + d.length + (d.length === 1 ? " item)" : " items)");
+  b.onclick = useLastOrder;
+  return b;
+}
+async function shareList() {
+  const t = plainText();
+  if (!t) { showToast("Nothing to share"); return; }
+  rememberLastOrder();
+  if (navigator.share) { try { await navigator.share({ text: t }); } catch (err) {} }
+  else window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+}
+
+/* ---------- List editor ---------- */
+const masterBackdrop = document.getElementById("masterBackdrop");
+function renderMasterModal() {
+  const wrap = document.getElementById("masterList");
+  wrap.innerHTML = "";
+  const groups = [];
+  let cur = null, curSec = Infinity;
+  for (const it of masterSorted()) {
+    const s = sectionOf(it.k);
+    if (s !== curSec) { cur = []; groups.push(cur); curSec = s; }
+    cur.push(it);
+  }
+  let rIdx = 0;
+  for (const g of groups) {
+    const div = document.createElement("div");
+    div.className = "group";
+    for (const it of g) {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.style.animationDelay = Math.min(rIdx++ * 20, 320) + "ms";
+      const grip = document.createElement("span");
+      grip.className = "grip"; grip.textContent = "⠿"; grip.title = "Drag to move";
+      row.appendChild(grip);
+      attachDrag(grip, row, wrap, commitMasterMove);
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = it.n;
+      row.appendChild(name);
+      const mOn = isStarred(it.n);
+      row.appendChild(starMark(mOn, () => masterStarTap(it)));
+      if (!mOn) row.appendChild(starButton(false, () => masterStarTap(it)));
+      const mk = (label, title, fn, rm, extra) => {
+        const b = document.createElement("button");
+        b.className = "ibtn" + (rm ? " rm" : "") + (extra ? " " + extra : "");
+        b.title = title; b.textContent = label;
+        b.onclick = fn;
+        row.appendChild(b);
+      };
+      mk("↑", "Move up", () => mutateMaster(() => moveMasterItem(it, -1)), false, "mv");
+      mk("↓", "Move down", () => mutateMaster(() => moveMasterItem(it, 1)), false, "mv");
+      mk("✎", "Rename", () => startMasterEdit(it, name));
+      mk("✕", "Remove from master list", () => {
+        askConfirm('Remove "' + it.n + '" from the master list?', () => mutateMaster(() => removeMasterItem(it)));
+      }, true);
+      div.appendChild(row);
+    }
+    wrap.appendChild(div);
+  }
+}
+function moveMasterItem(it, dir) {
+  const arr = masterSorted();
+  const i = arr.indexOf(it);
+  if (dir < 0 && i <= 0) return;
+  if (dir > 0 && i >= arr.length - 1) return;
+  if (dir < 0) {
+    const nb = arr[i - 1];
+    const below = i >= 2 ? arr[i - 2].k : nb.k - 20;
+    it.k = (below + nb.k) / 2;
+  } else {
+    const nb = arr[i + 1];
+    const above = i + 2 < arr.length ? arr[i + 2].k : nb.k + 20;
+    it.k = (nb.k + above) / 2;
+  }
+}
+function removeMasterItem(it) { master.splice(master.indexOf(it), 1); }
+function addMasterItem(name) {
+  const k = (master.length ? Math.max(...master.map(m => m.k)) : 0) + 10;
+  master.push({ id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: name, k });
+}
+function resetMaster() { master = defaultMasterFor(LIST); }
+function startMasterEdit(it, nameSpan) {
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "edit-inp";
+  inp.value = it.n;
+  nameSpan.textContent = "";
+  nameSpan.appendChild(inp);
+  inp.focus();
+  inp.select();
+  let done = false;
+  const finish = commit => {
+    if (done) return;
+    done = true;
+    if (commit && inp.value.trim()) it.n = inp.value.trim();
+    mutateMaster(() => {});
+  };
+  inp.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+    else if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+  });
+  inp.addEventListener("blur", () => finish(true));
+}
+/* ---------- In-page confirmation (replaces browser confirm boxes) ---------- */
+let confirmYesFn = null;
+function askConfirm(msg, onYes) {
+  confirmYesFn = onYes;
+  document.getElementById("confirmMsg").textContent = msg;
+  document.getElementById("confirmOverlay").classList.add("open");
+}
+function closeConfirm() {
+  document.getElementById("confirmOverlay").classList.remove("open");
+  confirmYesFn = null;
+}
+document.getElementById("confirmNo").onclick = closeConfirm;
+document.getElementById("confirmYes").onclick = () => {
+  const fn = confirmYesFn;
+  closeConfirm();
+  if (fn) fn();
+};
+document.getElementById("confirmOverlay").addEventListener("click", ev => { if (ev.target.id === "confirmOverlay") closeConfirm(); });
+
+/* ---------- Choose where new master items go ---------- */
+let placeCallback = null;
+function askPlacement(names, cb) {
+  placeCallback = cb;
+  document.getElementById("placeHint").textContent =
+    names.length === 1 ? "Adding: " + names[0] : "Adding " + names.length + " items, in the order you wrote them.";
+  const sel = document.getElementById("placeSelect");
+  sel.innerHTML = "";
+  const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+  add("end", "At the end of the list");
+  add("start", "At the start of the list");
+  masterSorted().forEach(it => add("after:" + it.id, "After: " + it.n));
+  sel.value = "end";
+  document.getElementById("placeOverlay").classList.add("open");
+}
+function closePlacement() {
+  document.getElementById("placeOverlay").classList.remove("open");
+  placeCallback = null;
+}
+// Insert new items at the chosen spot. Existing items keep their sort numbers.
+function insertMasterItems(names, where) {
+  const sorted = masterSorted();
+  const n = names.length, base = Date.now().toString(36);
+  let keys = names.map((_, i) => (i + 1) * 10);
+  if (sorted.length) {
+    if (where === "end") {
+      const last = sorted[sorted.length - 1].k;
+      keys = names.map((_, i) => last + 10 * (i + 1));
+    } else if (where === "start") {
+      const first = sorted[0].k;
+      keys = names.map((_, i) => first - 10 * (n - i));
+    } else if (where.startsWith("after:")) {
+      const idx = sorted.findIndex(m => m.id === where.slice(6));
+      const A = sorted[idx], B = sorted[idx + 1];
+      if (A) {
+        keys = names.map((_, i) =>
+          B ? A.k + (B.k - A.k) * (i + 1) / (n + 1) : A.k + 10 * (i + 1));
+      }
+    }
+  }
+  names.forEach((nm, i) => {
+    master.push({ id: "u" + base + i + Math.random().toString(36).slice(2, 5), n: nm, k: keys[i] });
+  });
+}
+function doMasterAdd() {
+  const el = document.getElementById("mAddInput");
+  const v = el.value.trim();
+  if (!v) return;
+  askPlacement([v], where => {
+    mutateMaster(() => insertMasterItems([v], where));
+    el.value = "";
+  });
+}
+document.getElementById("placeCancel").onclick = closePlacement;
+document.getElementById("placeOk").onclick = () => {
+  const where = document.getElementById("placeSelect").value;
+  const cb = placeCallback;
+  closePlacement();
+  if (cb) cb(where);
+};
+document.getElementById("placeOverlay").addEventListener("click", ev => { if (ev.target.id === "placeOverlay") closePlacement(); });
+const MASTER_PIN = "7777";
+let pinUnlocked = false;
+function openMasterEditor() {
+  renderMasterModal();
+  masterBackdrop.classList.add("open");
+}
+document.getElementById("btnMaster").onclick = () => {
+  if (pinUnlocked) { openMasterEditor(); return; }
+  askPin(ok => { if (ok) { pinUnlocked = true; openMasterEditor(); } });
+};
+function askPin(cb) {
+  const ov = document.createElement("div");
+  ov.className = "pin-ov";
+  ov.innerHTML = '<div class="pin-box"><h3>Enter PIN</h3>' +
+    '<input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">' +
+    '<div class="rename-btns"><button type="button" id="pinCancel">Cancel</button>' +
+    '<button type="button" class="primary" id="pinOk">Unlock</button></div>' +
+    '<div id="pinErr" style="color:#c0392b;font-size:13px;margin-top:8px;min-height:16px"></div></div>';
+  document.body.appendChild(ov);
+  const inp = ov.querySelector("#pinIn");
+  const close = ok => { ov.remove(); cb(ok); };
+  const check = () => {
+    if (inp.value === MASTER_PIN) close(true);
+    else { ov.querySelector("#pinErr").textContent = "Wrong PIN"; inp.value = ""; inp.focus(); }
+  };
+  ov.querySelector("#pinOk").onclick = check;
+  ov.querySelector("#pinCancel").onclick = () => close(false);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); if (e.key === "Escape") close(false); });
+  setTimeout(() => inp.focus(), 50);
+}
+document.getElementById("mClose").onclick = () => masterBackdrop.classList.remove("open");
+masterBackdrop.addEventListener("click", e => {
+  if (e.target === masterBackdrop) masterBackdrop.classList.remove("open");
+});
+document.getElementById("mAddBtn").onclick = doMasterAdd;
+document.getElementById("mAddInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); doMasterAdd(); }
+});
+document.getElementById("mReset").onclick = () => {
+  askConfirm("Reset the master list to the default? Custom items you added will be removed.", () => mutateMaster(() => resetMaster()));
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && masterBackdrop.classList.contains("open")) masterBackdrop.classList.remove("open");
+});
+
+/* ---------- Theme ---------- */
+const themeBtn = document.getElementById("btnTheme");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("glist-theme", t); } catch (err) {}
+  themeBtn.textContent = t === "dark" ? "☀" : "☾";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#0e0d0c" : "#c8402a");
+  applyAccentVars();
+}
+applyTheme(document.documentElement.dataset.theme || "light");
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---------- Accent color ---------- */
+const accentPicker = document.getElementById("accentPicker");
+function hexToRgb(hex) {
+  const h = hex.replace("#", "");
+  const s = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+  const n = parseInt(s, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgbToHex(c) {
+  const f = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+  return "#" + f(c.r) + f(c.g) + f(c.b);
+}
+function mixHex(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return rgbToHex({ r: A.r + (B.r - A.r) * t, g: A.g + (B.g - A.g) * t, b: A.b + (B.b - A.b) * t });
+}
+function applyAccentVars() {
+  const root = document.documentElement;
+  const theme = root.dataset.theme;
+  let saved = null;
+  try { saved = localStorage.getItem("glist-accent"); } catch (err) {}
+  ["--accent", "--accent-deep", "--accent-soft", "--accent-contrast"].forEach(p => root.style.removeProperty(p));
+  if (!saved || !/^#[0-9a-f]{6}$/i.test(saved)) return;
+  const c = hexToRgb(saved);
+  const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  root.style.setProperty("--accent", saved);
+  root.style.setProperty("--accent-deep", mixHex(saved, "#000000", 0.2));
+  root.style.setProperty("--accent-soft", theme === "dark" ? mixHex(saved, "#131312", 0.22) : mixHex(saved, "#ffffff", 0.12));
+  root.style.setProperty("--accent-contrast", lum > 0.62 ? "#1c1c1a" : "#ffffff");
+}
+(function initAccent() {
+  let saved = "#c8402a";
+  try {
+    const s = localStorage.getItem("glist-accent");
+    if (s && /^#[0-9a-f]{6}$/i.test(s)) saved = s;
+  } catch (err) {}
+  accentPicker.value = saved;
+  accentPicker.addEventListener("input", () => {
+    try { localStorage.setItem("glist-accent", accentPicker.value); } catch (err) {}
+    applyAccentVars();
+  });
+  const accentBtn = accentPicker; // the overlay input receives the taps
+  const resetAccent = () => {
+    try { localStorage.removeItem("glist-accent"); } catch (err) {}
+    accentPicker.value = "#c8402a";
+    applyAccentVars();
+    showToast("Theme color reset");
+  };
+  accentBtn.addEventListener("dblclick", resetAccent);
+  // Touch: long-press resets (double-tap is unreliable on phones)
+  let pressTimer = null, didReset = false;
+  accentBtn.addEventListener("pointerdown", () => {
+    didReset = false;
+    pressTimer = setTimeout(() => { didReset = true; resetAccent(); }, 600);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev =>
+    accentBtn.addEventListener(ev, () => clearTimeout(pressTimer)));
+  accentBtn.addEventListener("click", ev => {
+    if (didReset) { didReset = false; ev.preventDefault(); ev.stopImmediatePropagation(); }
+  }, true);
+  applyAccentVars();
+})();
+
+/* ---------- Shared list (Claude db) ---------- */
+// Everyone who opens the page reads and edits one shared list. The browser copy
+// is kept as a cache so the page still works while the connection is slow.
+let unsubShared = null;
+let sharedRef = null, pushTimer = null, pushesInFlight = 0, pendingRemote = null;
+function snapshotData() {
+  return JSON.parse(JSON.stringify({ master, state, unknownCounter }));
+}
+function pushShared() {
+  if (!sharedRef) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    pushTimer = null;
+    pushesInFlight++;
+    try { await sharedRef.set(snapshotData()); }
+    catch (err) { showToast("Could not save to the shared list"); }
+    finally { pushesInFlight--; }
+  }, 400);
+}
+window.addEventListener("online", () => { if (rtdb && !unsubShared) connectShared(); });
+function paintOffline() {
+  const b = document.getElementById("offlineBanner");
+  if (b) b.classList.toggle("show", !navigator.onLine);
+}
+window.addEventListener("online", paintOffline);
+window.addEventListener("offline", paintOffline);
+paintOffline();
+function applyRemote(d) {
+  if (!d || !Array.isArray(d.state) || !Array.isArray(d.master)) return;
+  const incoming = JSON.stringify({ master: d.master, state: d.state, unknownCounter: d.unknownCounter || 0 });
+  if (incoming === JSON.stringify(snapshotData())) return;     // already up to date
+  if (document.querySelector(".edit-inp")) { pendingRemote = d; return; } // don't disturb an edit
+  pendingRemote = null;
+  master = d.master; state = d.state; unknownCounter = d.unknownCounter || 0;
+  localStorage.setItem(listKey("glist-state"), JSON.stringify({ state, unknownCounter }));
+  localStorage.setItem(listKey("glist-master"), JSON.stringify(master));
+  refreshKeys(); render(); renderMasterModal(); refreshPlaceholder();
+  if (window.__pickRefresh) window.__pickRefresh();
+}
+const firebaseConfig = {
+  apiKey: "AIzaSyCwWae2NEQK0adLwMCgY7h5y1BpryL06M4",
+  authDomain: "shopping-5cfef.firebaseapp.com",
+  databaseURL: "https://shopping-5cfef-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "shopping-5cfef",
+  storageBucket: "shopping-5cfef.firebasestorage.app",
+  messagingSenderId: "917941711040",
+  appId: "1:917941711040:web:69a97b2a5f89db471bfd25",
+  measurementId: "G-20J6S99W5D"
+};
+let rtdb = null;  // stays null offline: the app then works on this device only
+try { firebase.initializeApp(firebaseConfig); rtdb = firebase.database(); } catch (err) { rtdb = null; }
+
+async function connectShared() {
+  if (!rtdb) return;
+  let ref = null;
+  try { ref = rtdb.ref(sharedPath()); } catch (err) { ref = null; }
+  if (!ref) { showToast("Shared list unavailable — changes stay on this device"); return; }
+  // Same write interface the rest of the code uses: sharedRef.set(data)
+  sharedRef = { set: data => ref.set(data) };
+  const handler = snap => {
+    if (!snap.exists()) {
+      // First use: seed the shared list from this device
+      if (master.length || state.length) pushShared();
+      return;
+    }
+    if (pushTimer || pushesInFlight) return;
+    const d = snap.val() || {};
+    // Firebase drops empty arrays, so restore them before applying
+    applyRemote({ master: d.master || [], state: d.state || [], unknownCounter: d.unknownCounter || 0 });
+  };
+  ref.on("value", handler, err => showToast("Shared list access was removed or blocked"));
+  unsubShared = () => ref.off("value", handler);
+}
+
+/* ---------- Import master list ---------- */
+function parseImport(text) {
+  const seen = new Set(), out = [];
+  for (const line of text.split(/\r?\n/)) {
+    const n = line.replace(/^\s*(?:\d+[.)]|[-•*])\s+/, "").trim();
+    if (!n) continue;
+    const key = norm(n);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(n);
+  }
+  return out;
+}
+function openImport() {
+  document.getElementById("importText").value = "";
+  document.getElementById("importFile").value = "";
+  document.getElementById("importOverlay").classList.add("open");
+  setTimeout(() => document.getElementById("importText").focus(), 50);
+}
+function closeImport() {
+  document.getElementById("importOverlay").classList.remove("open");
+}
+function importMaster(replace) {
+  const names = parseImport(document.getElementById("importText").value);
+  if (!names.length) { showToast("Nothing to import"); return; }
+  if (replace) {
+    closeImport();
+    askConfirm("Replace the whole master list with these " + names.length + " items?", () => {
+      // Keep the id of any item whose name is unchanged, so shopping-list links survive
+      const oldByName = new Map(master.map(m => [norm(m.n), m.id]));
+      const base = Date.now().toString(36);
+      mutateMaster(() => {
+        master = names.map((n, i) => ({
+          id: oldByName.get(norm(n)) || ("i" + base + i),
+          n, k: (i + 1) * 10
+        }));
+      });
+      showToast("List replaced (" + names.length + " items)");
+    });
+    return;
+  } else {
+    const existing = new Set(master.map(m => norm(m.n)));
+    const fresh = names.filter(n => !existing.has(norm(n)));
+    if (!fresh.length) { showToast("All of these are already on the master list"); return; }
+    closeImport();
+    askPlacement(fresh, where => {
+      mutateMaster(() => insertMasterItems(fresh, where));
+      showToast("Added " + fresh.length + " new item" + (fresh.length === 1 ? "" : "s"));
+    });
+    return;
+  }
+  closeImport();
+}
+document.getElementById("mImport").onclick = openImport;
+document.getElementById("importCancel").onclick = closeImport;
+document.getElementById("importAddNew").onclick = () => importMaster(false);
+document.getElementById("importReplace").onclick = () => importMaster(true);
+document.getElementById("importOverlay").addEventListener("click", ev => { if (ev.target.id === "importOverlay") closeImport(); });
+document.getElementById("importFile").addEventListener("change", ev => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { document.getElementById("importText").value = r.result; };
+  r.readAsText(f);
+});
+
+/* ---------- Quick pick: one at a time or scrollable, with search and manual entry ---------- */
+let pickHistory = [];
+let pickQueue = [], pickDecided = new Set(), pickTarget = null, pickManual = false, pickCardItem = null;
+let pickAmountVal = 0, pickUnit = "", pickSizeVal = "", pickStyle = "list", pickQuery = "";
+function paintUnits() {
+  document.querySelectorAll("#pickUnits button").forEach(b => b.classList.toggle("on", b.dataset.unit === pickUnit));
+  document.querySelectorAll("#pickSizes button").forEach(b => b.classList.toggle("on", b.dataset.size === pickSizeVal));
+}
+function paintStyle() {
+  document.querySelectorAll("#pickStyle button").forEach(b => b.classList.toggle("on", b.dataset.style === pickStyle));
+}
+function setPickStyle(st) {
+  pickStyle = st;
+  try { localStorage.setItem("glist-pick-style", st); } catch (err) {}
+  paintStyle(); renderPick();
+  if (window.paintModeSwitch) paintModeSwitch();
+}
+function setMode(mode) {
+  document.body.classList.toggle("pick-mode", mode === "pick");
+  try { localStorage.setItem("glist-view", mode); } catch (err) {}
+  if (mode === "pick") startPick(false);
+  paintAppBar();
+  if (window.paintModeSwitch) paintModeSwitch();
+  window.scrollTo(0, 0);
+}
+function paintAppBar() {
+  const pick = document.body.classList.contains("pick-mode");
+  document.getElementById("abModeIco").textContent = pick ? "🛒" : "＋";
+  document.getElementById("abModeText").textContent = pick ? "Current list" : "Quick pick";
+}
+document.getElementById("abMaster").onclick = () => document.getElementById("btnMaster").click();
+document.getElementById("abLayout").onclick = () => openOldLayout();
+document.getElementById("abNew").onclick = () => document.getElementById("btnNew").click();
+document.getElementById("abCopy").onclick = () => document.getElementById("btnCopy").click();
+document.getElementById("abMode").onclick = () => setMode(document.body.classList.contains("pick-mode") ? "list" : "pick");
+function startPick(restart) {
+  if (restart) {
+    pickDecided = new Set(); pickHistory = [];
+    pickQuery = "";
+    document.getElementById("pickSearch").value = "";
+  }
+  const have = new Set(state.filter(e => e.k !== null).map(e => e.k));
+  pickQueue = masterSorted().filter(it => !have.has(it.id));
+  paintStyle();
+  renderPick();
+}
+function restoreRemovedPicks() {
+  const have = new Set(state.filter(e => e.k !== null).map(e => e.k));
+  const inQ = new Set(pickQueue.map(it => it.id));
+  const master = masterSorted();
+  if (master.some(it => !have.has(it.id) && !inQ.has(it.id))) {
+    pickQueue = master.filter(it => inQ.has(it.id) || !have.has(it.id));
+  }
+  pickDecided.forEach(id => { if (!have.has(id) && !inQ.has(id)) pickDecided.delete(id); });
+}
+function remainingPick() {
+  restoreRemovedPicks();
+  const q = norm(pickQuery);
+  return pickQueue.filter(it => {
+    if (pickDecided.has(it.id)) return false;
+    // Starred items stay in place in this list while they are on the Current list
+    if (state.some(e => e.k === it.id) && !isStarred(it.n)) return false;
+    if (!q) return true;
+    const n = norm(it.n);
+    return n.includes(q) || scoreMatch(q, n) >= 0.6;
+  });
+}
+function renderPick() {
+  restoreRemovedPicks();
+  const posOf = new Map(masterSorted().map((m, i) => [m.id, i + 1]));
+  const total = masterSorted().length;
+  const left = pickQueue.filter(it => !pickDecided.has(it.id) && !state.some(e => e.k === it.id)).length;
+  const rows = remainingPick();
+  const listEl = document.getElementById("pickList");
+  const cardEl = document.getElementById("pickCard");
+  const emptyEl = document.getElementById("pickEmpty");
+  const doneEl = document.getElementById("pickDone");
+  document.getElementById("pickMyList").textContent = "My list (" + state.length + ")";
+  const cur = document.getElementById("pickCurrent");
+  cur.innerHTML = "";
+  const curItems = sortedState();
+  curItems.forEach(e => {
+    const row = document.createElement("div");
+    row.className = "cur-row";
+    const txt = document.createElement("span");
+    txt.className = "cur-txt";
+    txt.textContent = display(e);
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "cur-btn"; edit.textContent = "✎"; edit.title = "Edit";
+    edit.onclick = () => openEditSheet(e);
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "cur-btn cur-del"; del.textContent = "✕"; del.title = "Remove";
+    del.onclick = () => removeEntry(e);
+    const dOn = isStarred(display(e));
+    row.append(txt, starMark(dOn, () => listStarTap(e)), edit, del);
+    cur.appendChild(row);
+  });
+  if (!curItems.length) { const d = document.createElement("div"); d.className = "none"; d.textContent = "Nothing yet"; cur.appendChild(d); }
+  document.getElementById("pickCurCount").textContent = curItems.length + (curItems.length === 1 ? " item" : " items");
+
+  // Everything decided: show the summary
+  if (left === 0 && !pickQuery) {
+    listEl.style.display = cardEl.style.display = emptyEl.style.display = "none";
+    doneEl.style.display = "";
+    const items = sortedState();
+    document.getElementById("pickDoneCount").textContent =
+      items.length ? items.length + " item" + (items.length === 1 ? "" : "s") + " on your list" : "Nothing on your list yet";
+    const box = document.getElementById("pickDoneList");
+    box.innerHTML = "";
+    items.forEach(e => { const d = document.createElement("div"); d.textContent = display(e); box.appendChild(d); });
+    document.getElementById("pickProgress").textContent = "";
+    return;
+  }
+  doneEl.style.display = "none";
+  document.getElementById("pickProgress").textContent = rows.length + (pickQuery ? " found" : " to go");
+
+  // Nothing matches (or nothing left)
+  if (rows.length === 0) {
+    listEl.style.display = cardEl.style.display = "none";
+    emptyEl.style.display = "";
+    const txt = document.getElementById("pickEmptyText");
+    const addBtn = document.getElementById("pickEmptyAdd");
+    if (pickQuery) {
+      txt.textContent = "“" + pickQuery.trim() + "” is not on the master list";
+      addBtn.style.display = "";
+    } else {
+      txt.textContent = "Nothing left to pick";
+      addBtn.style.display = "none";
+    }
+    return;
+  }
+  emptyEl.style.display = "none";
+
+  if (pickStyle === "card") {
+    listEl.style.display = "none";
+    cardEl.style.display = "";
+    pickCardItem = rows[0];
+    document.getElementById("cardName").textContent = pickCardItem.n;
+    renderCardStar(pickCardItem.n);
+    document.getElementById("cardPos").textContent = "Item " + posOf.get(pickCardItem.id) + " of " + total;
+    return;
+  }
+
+  // Scroll
+  cardEl.style.display = "none";
+  listEl.style.display = "";
+  listEl.innerHTML = "";
+  for (const it of rows) {
+    const row = document.createElement("div");
+    row.className = "pick-row";
+    const info = document.createElement("div");
+    info.className = "pick-row-info";
+    const nm = document.createElement("div");
+    nm.className = "pick-row-name";
+    nm.textContent = it.n;
+    const ps = document.createElement("div");
+    ps.className = "pick-row-pos";
+    ps.textContent = "Item " + posOf.get(it.id) + " of " + total;
+    info.append(nm, ps);
+    const pOn = isStarred(it.n);
+    const pStar = starMark(pOn, () => masterStarTap(it));
+    nm.after(pStar);
+    const add = document.createElement("button");
+    add.type = "button"; add.className = "r-add"; add.textContent = "✓ Add";
+    add.onclick = () => openPickSheet(it);
+    if (!pOn) {
+      const pBtn = starButton(false, () => masterStarTap(it));
+      row.append(info, pBtn, add);
+    } else {
+      row.append(info, add);
+    }
+    listEl.appendChild(row);
+  }
+}
+function renderCardStar(name) {
+  const host = document.getElementById("cardName");
+  let box = document.getElementById("cardStarBox");
+  if (box) box.remove();
+  box = document.createElement("div");
+  box.id = "cardStarBox"; box.className = "card-star";
+  const on = isStarred(name);
+  box.appendChild(on
+    ? starMark(true, () => masterStarTap(pickCardItem))
+    : starButton(false, () => masterStarTap(pickCardItem)));
+  host.after(box);
+}
+function resetSheet() {
+  pickAmountVal = 0; pickUnit = ""; pickSizeVal = "";
+  paintUnits();
+  document.getElementById("pickAmount").value = "0";
+}
+function openPickSheet(it) {
+  pickTarget = it; pickManual = false;
+  resetSheet();
+  document.getElementById("pickSheetName").textContent = it.n;
+  document.getElementById("pickNameInput").style.display = "none";
+  document.getElementById("pickOverlay").classList.add("open");
+}
+function openManualSheet(prefill) {
+  pickTarget = null; pickManual = true;
+  resetSheet();
+  document.getElementById("pickSheetName").textContent = "Write an item";
+  const inp = document.getElementById("pickNameInput");
+  inp.style.display = "";
+  inp.value = (prefill || "").trim();
+  document.getElementById("pickOverlay").classList.add("open");
+  setTimeout(() => inp.focus(), 50);
+}
+function closePickSheet() {
+  starPending = null;
+  pickTarget = null; pickManual = false; pickEditEntry = null;
+  document.getElementById("pickConfirm").textContent = "Add to list";
+  document.getElementById("pickOverlay").classList.remove("open");
+}
+function setPickAmount(n) {
+  pickAmountVal = Math.min(99, Math.max(0, Math.round(n) || 0));
+  document.getElementById("pickAmount").value = pickAmountVal;
+}
+let pickEditEntry = null;
+function openEditSheet(e) {
+  pickEditEntry = e; pickTarget = null; pickManual = false;
+  resetSheet();
+  const q = e.qty || "";
+  const sz = q.match(/\b(S|L)\b/); if (sz) pickSizeVal = sz[1];
+  const am = q.replace(/[()]/g, " ").match(/(?:^|[\s-])(\d+)\s*(box|packs?|kgs?|pcs|pieces|un|unidades|x)?(?=\s|$)/i);
+  if (am) {
+    pickAmountVal = +am[1];
+    const u = (am[2] || "").toLowerCase();
+    pickUnit = u === "box" ? "box" : /^pack/.test(u) ? "pack" : /^kg/.test(u) ? "kg" : u ? "pcs" : "";
+  }
+  paintUnits();
+  document.getElementById("pickAmount").value = pickAmountVal;
+  const known = e.k !== null && masterSorted().some(m => m.id === e.k);
+  document.getElementById("pickSheetName").textContent = known ? e.text : "Edit item";
+  const inp = document.getElementById("pickNameInput");
+  inp.style.display = known ? "none" : "";
+  inp.value = e.text || "";
+  document.getElementById("pickConfirm").textContent = "Save";
+  document.getElementById("pickOverlay").classList.add("open");
+}
+function saveEdit() {
+  const e = pickEditEntry;
+  let text = e.text, k = e.k;
+  const known = k !== null && masterSorted().some(m => m.id === k);
+  if (!known) {
+    const typed = document.getElementById("pickNameInput").value.trim();
+    if (!typed) { showToast("Type the item name first"); return; }
+    const m = masterSorted().find(x => norm(x.n) === norm(typed)) || null;
+    text = m ? m.n : typed; k = m ? m.id : null;
+    if (m && state.some(x => x !== e && x.k === m.id)) { showToast(m.n + " is already on your list"); return; }
+  }
+  const parts = [];
+  if (pickSizeVal) parts.push(pickSizeVal);
+  const unitLabel = { box: "box", pack: "pack", kg: "kg", pcs: "pcs" }[pickUnit];
+  if (pickAmountVal > 0) parts.push("-" + pickAmountVal + (pickUnit ? " " + unitLabel : ""));
+  const qty = parts.join(" ");
+  e.k = k; e.text = text; e.qty = qty; e.raw = text + (qty ? " " + qty : "");
+  if (k !== null) e.ord = undefined; else if (e.ord === undefined) e.ord = unknownCounter++;
+  pickEditEntry = null;
+  closePickSheet();
+  save(); render(); renderPick();
+  showToast("Saved " + text);
+}
+function confirmPick() {
+  if (pickEditEntry) { saveEdit(); return; }
+  let text, k = null;
+  if (pickManual) {
+    const typed = document.getElementById("pickNameInput").value.trim();
+    if (!typed) { showToast("Type the item name first"); return; }
+    const m = masterSorted().find(x => norm(x.n) === norm(typed)) || null; // exact name only
+    if (m) {
+      text = m.n; k = m.id;
+      if (state.some(e => e.k === k)) { closePickSheet(); showToast(m.n + " is already on your list"); renderPick(); return; }
+    } else {
+      text = typed;
+      if (state.some(e => e.k === null && norm(e.text) === norm(typed))) { closePickSheet(); showToast(typed + " is already on your list"); renderPick(); return; }
+    }
+  } else {
+    if (!pickTarget) return;
+    text = pickTarget.n; k = pickTarget.id;
+    if (state.some(e => e.k === k)) { closePickSheet(); renderPick(); return; }
+  }
+  const parts = [];
+  if (pickSizeVal) parts.push(pickSizeVal);
+  const unitLabel = { box: "box", pack: "pack", kg: "kg", pcs: "pcs" }[pickUnit];
+  if (pickAmountVal > 0) parts.push("-" + pickAmountVal + (pickUnit ? " " + unitLabel : ""));
+  const qty = parts.join(" ");
+  const entry = { k, text, qty, raw: text + (qty ? " " + qty : "") };
+  if (k === null) entry.ord = unknownCounter++;
+  state.push(entry);
+  if (!pickManual && k !== null) pickHistory.push({ id: k, type: "add" });
+  if (starPending !== null && starPending === text) setStar(text, true);
+  starPending = null;
+  closePickSheet();
+  save(); render(); renderPick();
+  showToast("Added " + text + " to your list");
+}
+document.getElementById("btnPickMode").onclick = () => setMode("pick");
+document.getElementById("pickToList").onclick = () => setMode("list");
+document.getElementById("pickMyList").onclick = () => setMode("list");
+document.getElementById("pickCopy").onclick = () => document.getElementById("btnCopy").click();
+document.getElementById("pickOpenList").onclick = () => setMode("list");
+document.getElementById("pickToMaster").onclick = () => document.getElementById("btnMaster").click();
+document.getElementById("btnMasterMain").onclick = () => document.getElementById("btnMaster").click();
+// Task bar buttons run the same actions as the old buttons
+document.getElementById("abNew").onclick = () => document.getElementById("btnNew").click();
+document.getElementById("abCopy").onclick = () => document.getElementById("btnCopy").click();
+document.getElementById("abMaster").onclick = () => document.getElementById("btnMaster").click();
+function paintModeSwitch() {
+  const onPick = document.body.classList.contains("pick-mode");
+  document.querySelectorAll(".mode-switch [data-mode]").forEach(b => {
+    const active = b.dataset.mode === "menu" ? !onPick : (onPick && b.dataset.mode === pickStyle);
+    b.classList.toggle("on", active);
+  });
+}
+document.querySelectorAll(".mode-switch [data-mode]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.mode === "menu") { chooseOldLayout("menu"); return; }
+  setPickStyle(b.dataset.mode);
+  setMode("pick");
+}));
+document.querySelectorAll("#pickStyle button").forEach(b => b.addEventListener("click", () => {
+  // "Manual" is the typing page, not a Quick pick style: switch to it
+  if (b.dataset.style === "menu") { chooseOldLayout("menu"); return; }
+  setPickStyle(b.dataset.style);
+}));
+document.getElementById("pickSearch").addEventListener("input", ev => { pickQuery = ev.target.value; renderPick(); });
+document.getElementById("pickManual").onclick = () => openManualSheet(pickQuery);
+document.getElementById("pickEmptyAdd").onclick = () => openManualSheet(pickQuery);
+document.getElementById("cardSkip").onclick = () => { if (pickCardItem) skipPick(pickCardItem.id); };
+
+/* ---------- Swipe: left = skip, right = go back to the previous item ---------- */
+function skipPick(id) {
+  pickDecided.add(id);
+  pickHistory.push({ id, type: "skip" });
+  renderPick();
+}
+function goBackPick() {
+  while (pickHistory.length) {
+    const h = pickHistory.pop();
+    let name = null;
+    if (h.type === "skip" && pickDecided.has(h.id)) {
+      pickDecided.delete(h.id);
+      const m = master.find(x => x.id === h.id); name = m ? m.n : "item";
+      renderPick();
+    } else if (h.type === "add") {
+      const e = state.find(x => x.k === h.id);
+      if (!e) continue;
+      setStar(e.text, false);
+      state = state.filter(x => x !== e); save(); render();
+      const m = master.find(x => x.id === h.id); name = m ? m.n : "item";
+      renderPick();
+    }
+    if (name !== null) {
+      showToast("Back to " + name);
+      if (pickStyle !== "card") {
+        const rowEl = [...document.querySelectorAll("#pickList .pick-row")].find(r => r.querySelector(".pick-row-name").textContent === name);
+        if (rowEl) rowEl.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      return true;
+    }
+  }
+  showToast("Nothing to go back to");
+  return false;
+}
+function attachSwipeSkip(el, onSkip, onBack) {
+  el.classList.add("swipe-skip");
+  let sx = 0, sy = 0, dx = 0, id = null, active = false, dragging = false, swallow = false;
+  const far = () => Math.max(80, el.offsetWidth * 0.3);
+  el.addEventListener("pointerdown", ev => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    active = true; dragging = false; dx = 0; sx = ev.clientX; sy = ev.clientY; id = ev.pointerId;
+  });
+  el.addEventListener("pointermove", ev => {
+    if (!active || ev.pointerId !== id) return;
+    const mx = ev.clientX - sx, my = ev.clientY - sy;
+    if (!dragging) {
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.4) {
+        dragging = true; el.classList.add("swiping");
+        el.style.transition = "none";
+        try { el.setPointerCapture(id); } catch (e) {}
+      } else if (Math.abs(my) > 10) { active = false; return; }
+      else return;
+    }
+    dx = mx;
+    el.style.transform = "translateX(" + dx + "px)";
+    el.style.opacity = String(1 - Math.min(0.55, Math.abs(dx) / Math.max(1, el.offsetWidth)));
+    el.classList.toggle("dir-left", dx < 0);
+    el.classList.toggle("dir-right", dx > 0);
+    el.classList.toggle("swipe-ready", Math.abs(dx) > far());
+  });
+  const reset = () => {
+    el.classList.remove("swipe-ready", "dir-left", "dir-right");
+    el.style.transform = ""; el.style.opacity = "";
+  };
+  const finish = ev => {
+    if (!active || (ev.pointerId !== undefined && ev.pointerId !== id)) return;
+    active = false;
+    if (!dragging) return;
+    dragging = false; swallow = true; setTimeout(() => { swallow = false; }, 0);
+    el.style.transition = "transform .18s ease, opacity .18s ease";
+    const go = ev.type === "pointerup" && Math.abs(dx) > far();
+    if (go && dx < 0) {
+      el.style.transform = "translateX(-110%)"; el.style.opacity = "0";
+      setTimeout(() => {
+        onSkip();
+        el.classList.remove("swiping", "swipe-ready", "dir-left", "dir-right");
+        el.style.transition = "opacity .2s ease"; el.style.transform = ""; el.style.opacity = "";
+      }, 180);
+    } else {
+      reset();
+      setTimeout(() => el.classList.remove("swiping"), 180);
+      if (go && dx > 0 && onBack) setTimeout(onBack, 190);
+    }
+  };
+  el.addEventListener("pointerup", finish);
+  el.addEventListener("pointercancel", finish);
+  // a swipe must not also press the button it started on
+  el.addEventListener("click", ev => { if (swallow) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+}
+attachSwipeSkip(document.getElementById("pickCard"), () => { if (pickCardItem) skipPick(pickCardItem.id); }, goBackPick);
+document.getElementById("cardAdd").onclick = () => { if (pickCardItem) openPickSheet(pickCardItem); };
+document.getElementById("pickBack").onclick = closePickSheet;
+document.getElementById("pickConfirm").onclick = confirmPick;
+document.getElementById("pickOverlay").addEventListener("click", ev => { if (ev.target.id === "pickOverlay") closePickSheet(); });
+document.getElementById("pickNameInput").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); confirmPick(); } });
+document.getElementById("pickMinus").onclick = () => setPickAmount(pickAmountVal - 1);
+document.getElementById("pickPlus").onclick = () => setPickAmount(pickAmountVal + 1);
+const pickAmountInput = document.getElementById("pickAmount");
+pickAmountInput.addEventListener("input", () => {
+  const n = parseInt(pickAmountInput.value, 10);
+  if (n >= 0) pickAmountVal = Math.min(99, n);
+});
+pickAmountInput.addEventListener("blur", () => setPickAmount(parseInt(pickAmountInput.value, 10)));
+pickAmountInput.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); pickAmountInput.blur(); } });
+
+/* Phones: after typing the amount, the first tap on a button used to only close the keyboard (the sheet then
+   jumped and the tap was lost). Buttons in the sheet no longer take focus away from the field, and the sheet
+   sits above the on-screen keyboard so Save / Back stay reachable. */
+document.getElementById("pickSheet").addEventListener("pointerdown", ev => {
+  if (ev.target.closest("button")) ev.preventDefault();
+});
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const syncKeyboard = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty("--kb", kb + "px");
+  };
+  vv.addEventListener("resize", syncKeyboard);
+  vv.addEventListener("scroll", syncKeyboard);
+  syncKeyboard();
+}
+document.getElementById("pickRestart").onclick = () => startPick(true);
+document.querySelectorAll("#pickUnits button").forEach(b => b.addEventListener("click", () => {
+  pickUnit = pickUnit === b.dataset.unit ? "" : b.dataset.unit;
+  if (pickUnit && pickAmountVal === 0) setPickAmount(1);
+  paintUnits();
+}));
+document.querySelectorAll("#pickSizes button").forEach(b => b.addEventListener("click", () => {
+  pickSizeVal = pickSizeVal === b.dataset.size ? "" : b.dataset.size;
+  paintUnits();
+}));
+// Show / hide the small current-list window (hidden by default to save space)
+function paintCurBox(open) {
+  const box = document.getElementById("pickCurBox");
+  box.classList.toggle("collapsed", !open);
+  document.querySelector("#pickCurToggle span").textContent = (open ? "▾ " : "▸ ") + "On your current list";
+}
+// The bottom CURRENT LIST button also opens the "On your current list" drawer
+document.getElementById("abCurrent").addEventListener("click", () => {
+  const open = document.getElementById("pickCurBox").classList.contains("collapsed");
+  paintCurBox(open);
+  try { localStorage.setItem("glist-pick-cur", open ? "open" : "closed"); } catch (err) {}
+});
+document.getElementById("pickCurToggle").onclick = () => {
+  const open = document.getElementById("pickCurBox").classList.contains("collapsed");
+  paintCurBox(open);
+  try { localStorage.setItem("glist-pick-cur", open ? "open" : "closed"); } catch (err) {}
+};
+{
+  let v = "closed";
+  try { v = localStorage.getItem("glist-pick-cur") || "closed"; } catch (err) {}
+  paintCurBox(v === "open");
+}
+// Keep the quick-pick view current when the shared list changes
+window.__pickRefresh = () => { if (document.body.classList.contains("pick-mode")) renderPick(); };
+{
+  let st = "list";
+  try { st = localStorage.getItem("glist-pick-style") || "list"; } catch (err) {}
+  pickStyle = st;
+}
+
+/* ---------- Mobile: resizable input + list clearance ---------- */
+(function mobileInputLayout() {
+  const card = document.querySelector(".input-card");
+  const wrap = document.querySelector(".wrap:not(.top-bar-wrap)");
+  const handle = document.getElementById("sizeHandle");
+  const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
+
+  // Keep bottom padding equal to the fixed input card's height on phones
+  const syncClearance = () => {
+    wrap.style.setProperty("padding-bottom", "", "important");
+    // the typing box is fixed above the task bar: leave room under the list so the last items stay reachable
+    const tb = document.querySelector(".typing-below");
+    document.documentElement.style.setProperty("--clear", Math.ceil(tb.getBoundingClientRect().height) + "px");
+  };
+  if (window.ResizeObserver) new ResizeObserver(syncClearance).observe(card);
+  window.addEventListener("resize", syncClearance);
+  syncClearance();
+
+  // Drag the handle to make the input taller/shorter (shows more master items)
+  let startY = 0, startH = 0, dragging = false;
+  handle.addEventListener("pointerdown", ev => {
+    if (!isMobile()) return;
+    ev.preventDefault();
+    dragging = true;
+    startY = ev.clientY;
+    startH = inputEl.getBoundingClientRect().height;
+    try { handle.setPointerCapture(ev.pointerId); } catch (err) {}
+  });
+  handle.addEventListener("pointermove", ev => {
+    if (!dragging) return;
+    const max = window.innerHeight * 0.8;
+    const h = Math.max(96, Math.min(max, startH + (ev.clientY - startY) * -1));
+    inputEl.style.height = h + "px";
+  });
+  const stop = () => { dragging = false; };
+  handle.addEventListener("pointerup", stop);
+  handle.addEventListener("pointercancel", stop);
+})();
+
+load(); refreshPlaceholder(); render();
+connectShared();
+
+/* ---------- Layout chooser ---------- */
+const OLD_LAYOUT_KEY = "gl-old-layout";
+const OLD_LAYOUT_NAMES = { menu: "Manual", list: "Scroll", card: "Pick" };
+function applyOldLayout(l) {
+  if (l === "menu") { setMode("list"); return; }
+  setPickStyle(l === "card" ? "card" : "list");
+  setMode("pick");
+}
+function chooseOldLayout(l) {
+  try { localStorage.setItem(OLD_LAYOUT_KEY, l); } catch (err) {}
+  document.getElementById("ovLayout").classList.remove("open");
+  applyOldLayout(l);
+  showToast("Layout: " + OLD_LAYOUT_NAMES[l]);
+}
+function openOldLayout() {
+  let saved = null;
+  try { saved = localStorage.getItem(OLD_LAYOUT_KEY); } catch (err) {}
+  document.getElementById("layoutKeep").hidden = !saved;
+  document.getElementById("ovLayout").classList.add("open");
+}
+document.querySelectorAll(".layout-card").forEach(b => b.addEventListener("click", () => chooseOldLayout(b.dataset.layout)));
+document.getElementById("layoutKeep").addEventListener("click", () => document.getElementById("ovLayout").classList.remove("open"));
+document.getElementById("btnLayoutMain").addEventListener("click", openOldLayout);
+document.getElementById("pickLayout").addEventListener("click", openOldLayout);
+setListTitle();
+applyOldLayout("list");
+openListChooser("start");
+
+/* ---------- Kitchen / Service lists ---------- */
+/* ---------- Rename by long press: logo, list names, mode tabs ---------- */
+const DEFAULT_NAMES = { brand: "Shopping", kitchen: "Kitchen", service: "Service", prepcheck: "Preparation check", menu: "Manual", card: "Pick", list: "Scroll" };
+let NAMES = Object.assign({}, DEFAULT_NAMES);
+try { Object.assign(NAMES, JSON.parse(localStorage.getItem("gl-names")) || {}); } catch (err) {}
+CUSTOM_LISTS.forEach(c => { if (!NAMES[c.id]) NAMES[c.id] = c.name; });
+function listDisplayName(id) {
+  const c = CUSTOM_LISTS.find(x => x.id === id);
+  return NAMES[c && c.parent ? c.parent : id] || "Shopping";
+}
+function setLogoText() {
+  const words = listDisplayName(LIST).trim().split(/\s+/);
+  const logo = document.getElementById("btnLogo");
+  logo.textContent = "";
+  words.forEach((w, i) => { if (words.length === 2 && i) logo.appendChild(document.createElement("br")); logo.appendChild(document.createTextNode(words.length === 2 ? w : (i ? " " : "") + w)); });
+}
+function applyNames() {
+  LIST_NAMES.kitchen = NAMES.kitchen; LIST_NAMES.service = NAMES.service;
+  CUSTOM_LISTS.forEach(c => { LIST_NAMES[c.id] = NAMES[c.id]; });
+  setLogoText();
+  document.getElementById("listTitle").textContent = "List";
+  document.querySelectorAll("[data-list]").forEach(el => {
+    const t = el.querySelector("strong") || el; t.textContent = NAMES[el.dataset.list];
+  });
+  document.querySelectorAll("[data-mode]").forEach(el => { el.textContent = NAMES[el.dataset.mode]; });
+}
+function setListTitle() { document.getElementById("listTitle").textContent = "List"; }
+function onLongPress(el, fn, ms) {
+  let timer = null, sx = 0, sy = 0, fired = false;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  el.addEventListener("pointerdown", ev => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    fired = false; sx = ev.clientX; sy = ev.clientY; cancel();
+    timer = setTimeout(() => { timer = null; fired = true; fn(); }, ms || 550);
+  });
+  el.addEventListener("pointermove", ev => { if (timer && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) cancel(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(t => el.addEventListener(t, cancel));
+  el.addEventListener("contextmenu", ev => ev.preventDefault());
+  el.addEventListener("click", ev => { if (fired) { fired = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+  el.style.webkitTouchCallout = "none"; el.style.userSelect = "none"; el.style.webkitUserSelect = "none";
+}
+let renameKey = null, renameMode = "name";
+function defaultNameFor(key) {
+  if (DEFAULT_NAMES[key]) return DEFAULT_NAMES[key];
+  const c = CUSTOM_LISTS.find(x => x.id === key); return c ? c.name : key;
+}
+function persistLists() {
+  try {
+    localStorage.setItem("gl-custom-lists", JSON.stringify(CUSTOM_LISTS));
+    localStorage.setItem("gl-names", JSON.stringify(NAMES));
+  } catch (err) {}
+}
+function openRename(key, label) {
+  renameMode = "name"; renameKey = key;
+  document.getElementById("renameTitle").textContent = label;
+  const inp = document.getElementById("renameInput");
+  inp.value = NAMES[key]; inp.placeholder = "";
+  document.getElementById("renameCopy").hidden = true;
+  document.getElementById("renameReset").hidden = false;
+  document.getElementById("renameDelete").hidden = !CUSTOM_LISTS.some(c => c.id === key);
+  document.getElementById("renameOv").classList.add("open");
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+}
+function openNewList() {
+  renameMode = "newlist"; renameKey = null;
+  document.getElementById("renameTitle").textContent = "New list";
+  const inp = document.getElementById("renameInput");
+  inp.value = ""; inp.placeholder = "List name, e.g. Bar";
+  const sel = document.getElementById("renameCopy");
+  sel.innerHTML = "";
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Start empty"; sel.appendChild(o0);
+  ["kitchen", "service"].concat(CUSTOM_LISTS.map(c => c.id)).forEach(id => {
+    const o = document.createElement("option"); o.value = id; o.textContent = "Copy items from " + NAMES[id]; sel.appendChild(o);
+  });
+  sel.value = ""; sel.hidden = false;
+  document.getElementById("renameReset").hidden = true;
+  document.getElementById("renameDelete").hidden = true;
+  document.getElementById("renameOv").classList.add("open");
+  setTimeout(() => inp.focus(), 30);
+}
+function closeRename() { document.getElementById("renameOv").classList.remove("open"); renameKey = null; }
+function createList(name, from) {
+  const id = "l" + Date.now().toString(36);
+  CUSTOM_LISTS.push({ id, name }); NAMES[id] = name; persistLists();
+  if (from) {
+    let items = null;
+    try { const d = JSON.parse(localStorage.getItem(keyFor(from, "glist-master"))); if (Array.isArray(d) && d.length) items = d; } catch (err) {}
+    if (!items) items = defaultMasterFor(from);
+    try { localStorage.setItem(keyFor(id, "glist-master"), JSON.stringify(items)); } catch (err) {}
+  }
+  renderListChoices(); applyNames();
+  listFlow = "logo"; chooseList(id);
+}
+function deleteList(id) {
+  closeRename();
+  const nm = NAMES[id];
+  askConfirm("Delete \u201c" + nm + "\u201d and everything in it?", () => {
+    ["glist-master", "glist-state", "glist-last"].forEach(base => { try { localStorage.removeItem(keyFor(id, base)); } catch (err) {} });
+    CUSTOM_LISTS = CUSTOM_LISTS.filter(c => c.id !== id); delete NAMES[id]; persistLists();
+    if (LIST === id) switchList("kitchen");
+    renderListChoices(); applyNames();
+    showToast("Deleted " + nm);
+  });
+}
+function saveRename(reset) {
+  const v = document.getElementById("renameInput").value.trim();
+  if (renameMode === "newlist") {
+    if (!v) { showToast("Type a name for the list"); return; }
+    const from = document.getElementById("renameCopy").value;
+    closeRename(); createList(v, from); return;
+  }
+  if (!renameKey) return;
+  NAMES[renameKey] = reset ? defaultNameFor(renameKey) : (v || defaultNameFor(renameKey));
+  persistLists();
+  closeRename(); applyNames();
+}
+function renderListChoices() {
+  document.querySelectorAll(".dyn-list").forEach(e => e.remove());
+  const drop = document.getElementById("listDrop");
+  const box = document.querySelector("#ovList .layout-box");
+  const keep = document.getElementById("listKeep");
+  CUSTOM_LISTS.filter(c => !c.hidden).forEach(c => {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "dyn-list"; d.dataset.list = c.id; d.textContent = NAMES[c.id];
+    d.addEventListener("click", () => chooseList(c.id));
+    onLongPress(d, () => openRename(c.id, "Rename list"));
+    drop.appendChild(d);
+    const o = document.createElement("button");
+    o.type = "button"; o.className = "layout-card dyn-list"; o.dataset.list = c.id;
+    const st = document.createElement("strong"); st.textContent = NAMES[c.id]; o.appendChild(st);
+    o.addEventListener("click", () => chooseList(c.id));
+    onLongPress(o, () => openRename(c.id, "Rename list"));
+    box.insertBefore(o, keep);
+  });
+  const add1 = document.createElement("button");
+  add1.type = "button"; add1.className = "dyn-list list-add"; add1.textContent = "＋ New list";
+  add1.addEventListener("click", () => { closeListDrop(); openNewList(); });
+  drop.appendChild(add1);
+  const add2 = document.createElement("button");
+  add2.type = "button"; add2.className = "layout-card dyn-list list-add"; add2.innerHTML = "<strong>＋ New list</strong>";
+  add2.addEventListener("click", () => openNewList());
+  box.insertBefore(add2, keep);
+}document.getElementById("renameSave").onclick = () => saveRename(false);
+document.getElementById("renameDelete").onclick = () => { if (renameKey) deleteList(renameKey); };
+document.getElementById("renameReset").onclick = () => saveRename(true);
+document.getElementById("renameCancel").onclick = closeRename;
+document.getElementById("renameOv").addEventListener("click", ev => { if (ev.target.id === "renameOv") closeRename(); });
+document.getElementById("renameInput").addEventListener("keydown", ev => {
+  if (ev.key === "Enter") { ev.preventDefault(); saveRename(false); }
+  else if (ev.key === "Escape") closeRename();
+});
+onLongPress(document.getElementById("btnLogo"), () => openRename(LIST, "Rename list"));
+onLongPress(document.getElementById("listTitle"), () => openRename(LIST, "Rename list"));
+document.querySelectorAll("[data-list]").forEach(el => onLongPress(el, () => openRename(el.dataset.list, "Rename list")));
+document.querySelectorAll("[data-mode]").forEach(el => onLongPress(el, () => openRename(el.dataset.mode, "Rename tab")));
+renderListChoices();
+applyNames();
+function openListChooser(flow) {
+  if (flow === "logo") { toggleListDrop(); return; }
+  listFlow = flow;
+  document.getElementById("ovList").classList.add("open");
+}
+function toggleListDrop() {
+  const d = document.getElementById("listDrop");
+  if (d.classList.contains("open")) { closeListDrop(); return; }
+  listFlow = "logo";
+  document.querySelectorAll("#listDrop [data-list]").forEach(b => b.classList.toggle("on", b.dataset.list === LIST));
+  d.classList.add("open");
+}
+function closeListDrop() { document.getElementById("listDrop").classList.remove("open"); }
+document.addEventListener("click", e => {
+  const d = document.getElementById("listDrop");
+  if (!d.classList.contains("open")) return;
+  if (d.contains(e.target) || e.target.closest("#listTitle, #btnLogo")) return;
+  closeListDrop();
+});
+function savedLayout() {
+  try { const l = localStorage.getItem(OLD_LAYOUT_KEY); return OLD_LAYOUT_NAMES[l] ? l : null; } catch (err) { return null; }
+}
+function switchList(name) {
+  if (unsubShared) { try { unsubShared(); } catch (err) {} unsubShared = null; }
+  clearTimeout(pushTimer); pushTimer = null; pendingRemote = null; sharedRef = null;
+  LIST = name;
+  try { localStorage.setItem("gl-list", name); } catch (err) {}
+  master = loadMaster(); refreshKeys();
+  state = []; unknownCounter = 0; load();
+  pickDecided = new Set(); pickHistory = [];
+  setListTitle(); setLogoText();
+  render(); renderMasterModal(); refreshPlaceholder();
+  if (window.__pickRefresh) window.__pickRefresh();
+  if (window.syncGangSel) window.syncGangSel();
+  connectShared();
+}
+function chooseList(name) {
+  const flow = listFlow, changed = name !== LIST;
+  document.getElementById("ovList").classList.remove("open");
+  closeListDrop();
+  if (flow === "start") {
+    if (changed) switchList(name);
+    applyOldLayout("list");
+    return;
+  }
+  if (changed) {
+    switchList(name);
+    showToast("Opened " + LIST_NAMES[name]);
+    applyOldLayout("list");
+  }
+}
+document.querySelectorAll("[data-list]").forEach(b => b.addEventListener("click", () => chooseList(b.dataset.list)));
+document.getElementById("listKeep").addEventListener("click", () => chooseList(LIST));
+document.getElementById("btnLogo").addEventListener("click", () => openListChooser("logo"));
+document.getElementById("listTitle").addEventListener("click", () => openListChooser("logo"));
+document.getElementById("listTitle").addEventListener("keydown", e => { if (e.key === "Enter") openListChooser("logo"); });
+document.getElementById("btnLogo").addEventListener("keydown", e => { if (e.key === "Enter") openListChooser("logo"); });
+
+/* ---------- Floating current list ---------- */
+var fcOpen = false, fcCollapsed = false;
+function renderFloatCur() {
+  const box = document.getElementById("floatCur");
+  if (!box) return;
+  const items = sortedState();
+  const n = items.length;
+  const countTxt = n + (n === 1 ? " item" : " items");
+  document.getElementById("fcCount").textContent = countTxt;
+  document.getElementById("abCurText").textContent = n ? "Current list (" + n + ")" : "Current list";
+  const body = document.getElementById("fcBody");
+  body.innerHTML = "";
+  items.forEach(e => {
+    const row = document.createElement("div");
+    row.className = "cur-row";
+    const txt = document.createElement("span");
+    txt.className = "cur-txt";
+    txt.textContent = display(e);
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "cur-btn"; edit.textContent = "✎"; edit.title = "Edit";
+    edit.onclick = () => openEditSheet(e);
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "cur-btn cur-del"; del.textContent = "✕"; del.title = "Remove";
+    del.onclick = () => removeEntry(e);
+    const fOn = isStarred(display(e));
+    const fStar = starMark(fOn, () => listStarTap(e));
+    const fStarBtn = fOn ? null : starButton(false, () => listStarTap(e));
+    row.append(txt, fStar);
+    if (fStarBtn) row.append(fStarBtn);
+    row.append(edit, del);
+    body.appendChild(row);
+  });
+  if (!n) {
+    const d = document.createElement("div"); d.className = "none"; d.textContent = "Nothing yet"; body.appendChild(d);
+    const lo = lastOrderButton(); if (lo) body.appendChild(lo);
+  }
+}
+function paintFloatCur() {
+  const box = document.getElementById("floatCur");
+  box.classList.toggle("open", fcOpen);
+  box.classList.toggle("collapsed", fcCollapsed);
+  document.getElementById("fcArrow").textContent = fcCollapsed ? "▸" : "▾";
+  document.getElementById("fcToggle").setAttribute("aria-expanded", String(!fcCollapsed));
+  const ab = document.getElementById("abCurrent");
+  ab.classList.toggle("on", fcOpen);
+  ab.setAttribute("aria-expanded", String(fcOpen));
+}
+document.getElementById("abCurrent").onclick = () => {
+  fcOpen = !fcOpen;
+  if (fcOpen) { fcCollapsed = false; renderFloatCur(); }
+  paintFloatCur();
+};
+document.getElementById("fcToggle").onclick = () => { fcCollapsed = !fcCollapsed; paintFloatCur(); };
+document.getElementById("fcShare").onclick = shareList;
+document.getElementById("fcClose").onclick = () => { fcOpen = false; paintFloatCur(); };
+renderFloatCur();
+</script>
+<script>
+(function () {
+  var sp = document.getElementById("splash");
+  if (sp) setTimeout(function () { sp.remove(); }, 3100);
+})();
+</script>
+<script>
+(function () {
+  var SUBS = ["gangnam", "gangnam-service"];
+  function sync() {
+    var box = document.getElementById("gangSel");
+    if (!box) return;
+    var on = SUBS.indexOf(LIST) !== -1;
+    box.hidden = !on;
+    box.querySelectorAll("[data-gsub]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.gsub === LIST));
+    });
+  }
+  window.syncGangSel = sync;
+  document.querySelectorAll("[data-gsub]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.gsub;
+      if (id === LIST) return;
+      switchList(id);
+      var c = CUSTOM_LISTS.find(function (x) { return x.id === id; });
+      showToast("Opened " + (c ? c.name : id));
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+<script>
+(function () {
+  var TASKS = "gl-check-tasks", DONE = "gl-check-done";
+  var SEED = ["Coleslaw salad","Take out coxa and tender","Marination coxa and tender","Cut and marinate chicken","Spring onion","TTB and Jayuk salad","Mandu salad","Korean salad","Bibimguksu topping","Egg","Omurice egg","Herb chicken","Gunjung tteokbokki ingredients","Burger ingredients","Tteokkochi"];
+  (function seedOnce() {
+    try {
+      if (localStorage.getItem("gl-check-seeded-v2")) return;
+      var cur = null;
+      try { cur = JSON.parse(localStorage.getItem(TASKS)); } catch (e) {}
+      if (!cur || !cur.length) localStorage.setItem(TASKS, JSON.stringify(SEED));
+      localStorage.setItem("gl-check-seeded-v2", "1");
+    } catch (e) {}
+  })();
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-check]"));
+  function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function tasks() { try { return JSON.parse(localStorage.getItem(TASKS)) || []; } catch (e) { return []; } }
+  function saveTasks(list) { try { localStorage.setItem(TASKS, JSON.stringify(list)); } catch (e) {} }
+  function doneIds() {
+    try { var d = JSON.parse(localStorage.getItem(DONE)); if (d && d.date === today()) return d.ids || []; } catch (e) {}
+    return [];
+  }
+  function saveDone(ids) { try { localStorage.setItem(DONE, JSON.stringify({ date: today(), ids: ids })); } catch (e) {} }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function oosList() { try { return JSON.parse(localStorage.getItem("gl-check-oos")) || []; } catch (e) { return []; } }
+  function saveOos(a) { try { localStorage.setItem("gl-check-oos", JSON.stringify(a)); } catch (e) {} }
+  function reorderTasks(target, from) {
+    var arr = tasks();
+    if (from < 0 || from >= arr.length) return;
+    var item = arr.splice(from, 1)[0];
+    arr.splice(target, 0, item);
+    saveTasks(arr); render();
+  }
+  function renameTask(oldName, newName) {
+    newName = (newName || "").trim();
+    if (!newName || newName === oldName) { render(); return; }
+    saveTasks(tasks().map(function (x) { return x === oldName ? newName : x; }));
+    saveDone(doneIds().map(function (x) { return x === oldName ? newName : x; }));
+    saveOos(oosList().map(function (x) { return x === oldName ? newName : x; }));
+    var sk = starKey(oldName), nk = starKey(newName), st = starSet("prepcheck");
+    if (st.indexOf(sk) !== -1) {
+      st.splice(st.indexOf(sk), 1);
+      if (st.indexOf(nk) === -1) st.push(nk);
+      try { localStorage.setItem("gl-stars-prepcheck", JSON.stringify(st)); } catch (e) {}
+    }
+    render();
+  }
+  function tickBox(title, checked, onChange) {
+    var lab = el("label", "ck"); lab.title = title;
+    var cb = el("input"); cb.type = "checkbox"; cb.checked = checked;
+    cb.setAttribute("aria-label", title);
+    cb.addEventListener("change", onChange);
+    lab.append(cb);
+    return lab;
+  }
+  function iconBtn(label, title, fn) {
+    var b = el("button", "ibtn", label); b.type = "button"; b.title = title; b.setAttribute("aria-label", title);
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function render() {
+    var list = tasks(), done = doneIds(), out = oosList();
+    var box = document.getElementById("checkRows");
+    box.replaceChildren();
+    list.forEach(function (name, idx) {
+      var isDone = done.indexOf(name) !== -1;
+      var isOut = out.indexOf(name) !== -1;
+      var li = el("li", "item");
+      if (isOut) li.classList.add("is-out");
+
+      var grip = el("span", "grip", "\u2807"); grip.title = "Drag to move";
+      attachDrag(grip, li, box, reorderTasks);
+
+      var done1 = tickBox("Done", isDone, function () {
+        var ids = doneIds(), i = ids.indexOf(name);
+        if (i === -1) ids.push(name); else ids.splice(i, 1);
+        saveDone(ids); render();
+      });
+
+      var txt = el("span", "name" + (isDone ? " done" : ""), name);
+      txt.title = "Tap to rename";
+      txt.addEventListener("click", function () { startRename(li, name); });
+      var cOn = isStarred(name, "prepcheck");
+      var star = starMark(cOn, function () { toggleStar(name, "prepcheck"); render(); });
+
+      var oos = tickBox("Out of stock", isOut, function () {
+        var a = oosList(), i = a.indexOf(name);
+        if (i === -1) a.push(name); else a.splice(i, 1);
+        saveOos(a); render();
+      });
+      var oosTxt = el("span", "", "Out"); oos.append(oosTxt);
+
+      var ren = iconBtn("\u270E", "Rename", function () { startRename(li, name); });
+      var del = iconBtn("\u2715", "Delete", function () {
+        saveTasks(tasks().filter(function (x) { return x !== name; }));
+        saveDone(doneIds().filter(function (x) { return x !== name; }));
+        saveOos(oosList().filter(function (x) { return x !== name; }));
+        var st2 = starSet("prepcheck").filter(function (x) { return x !== starKey(name); });
+        try { localStorage.setItem("gl-stars-prepcheck", JSON.stringify(st2)); } catch (e) {}
+        render();
+      });
+      del.classList.add("rm");
+
+      var starBtn = cOn ? null : starButton(false, function () { toggleStar(name, "prepcheck"); render(); });
+      li.append(grip, done1, txt, star, oos);
+      if (starBtn) li.append(starBtn);
+      li.append(ren, del);
+      box.append(li);
+    });
+    if (!list.length) box.append(el("li", "check-count-empty", "No tasks yet. Add one below."));
+    var finished = list.filter(function (x) { return done.indexOf(x) !== -1; }).length;
+    document.getElementById("checkCount").textContent = list.length ? finished + " of " + list.length + " done" : "";
+  }
+
+  function startRename(li, name) {
+    var txt = li.querySelector(".name");
+    if (!txt || li.querySelector(".rename-in")) return;
+    var inp = el("input", "rename-in"); inp.type = "text"; inp.value = name;
+    var finished = false;
+    function finish(save) {
+      if (finished) return; finished = true;
+      if (save) renameTask(name, inp.value); else render();
+    }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    });
+    inp.addEventListener("blur", function () { finish(true); });
+    txt.replaceWith(inp);
+    inp.focus(); inp.select();
+  }
+
+  document.getElementById("checkForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("checkInput");
+    var name = input.value.trim();
+    if (!name) return;
+    var list = tasks();
+    if (list.indexOf(name) === -1) { list.push(name); saveTasks(list); }
+    input.value = "";
+    render();
+  });
+
+  document.getElementById("prepSelAll").addEventListener("click", function () {
+    saveDone(tasks().slice()); render();
+  });
+  document.getElementById("prepUnselAll").addEventListener("click", function () {
+    saveDone([]); render();
+  });
+  window.__renderChecklist = render;
+  function showChecklist() {
+    document.body.classList.remove("pick-mode");
+    document.body.classList.add("check-mode");
+    buttons.forEach(function (b) { b.classList.add("on"); });
+    document.querySelectorAll(".mode-switch [data-mode]").forEach(function (b) { b.classList.remove("on"); });
+    render();
+    window.scrollTo(0, 0);
+  }
+  function leaveChecklist() {
+    document.body.classList.remove("check-mode");
+    buttons.forEach(function (b) { b.classList.remove("on"); });
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", showChecklist); });
+  document.querySelectorAll(".mode-switch [data-mode]").forEach(function (b) { b.addEventListener("click", leaveChecklist); });
+  var _setMode = setMode;
+  setMode = function (m) { leaveChecklist(); _setMode(m); };
+})();
+</script>
+<script>
+(function () {
+  function openPrepCheck() {
+    var ov = document.getElementById("ovList");
+    if (ov) ov.classList.remove("open");
+    if (typeof closeListDrop === "function") closeListDrop();
+    document.body.classList.remove("pick-mode");
+    document.body.classList.add("check-mode");
+    document.getElementById("btnLogo").textContent = "Preparation check";
+    var render = window.__renderChecklist;
+    if (render) render();
+    window.scrollTo(0, 0);
+  }
+  var _chooseList = chooseList;
+  chooseList = function (name) {
+    if (name === "prepcheck") { openPrepCheck(); return; }
+    document.body.classList.remove("check-mode");
+    _chooseList(name);
+  };
+})();
+</script>
+
+<script>
+/* ---------- History (five days), midnight save, New list save, and restore ---------- */
+(function () {
+  var HIST_KEY = "gl-history", LAST_KEY = "gl-last-reset", KEEP = 5;
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function readHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; } }
+  function writeHist(a) { try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); } catch (e) {} }
+  function parse(s, fallback) { try { var v = JSON.parse(s); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  function dataKeys() {
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^(glist-|gl-)/.test(k) && k !== HIST_KEY && k !== LAST_KEY) out.push(k);
+    }
+    return out;
+  }
+  function snapshot() {
+    var data = {};
+    dataKeys().forEach(function (k) { data[k] = localStorage.getItem(k); });
+    try { data[listKey("glist-master")] = JSON.stringify(master); } catch (e) {}
+    try { data[listKey("glist-state")] = JSON.stringify({ state: state, unknownCounter: unknownCounter }); } catch (e) {}
+    return data;
+  }
+  function fbRef(id) {
+    try { return (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-history/" + id) : null; } catch (e) { return null; }
+  }
+  function saveEntry(label, data) {
+    var now = new Date();
+    var entry = {
+      id: String(now.getTime()) + "-" + Math.floor(Math.random() * 1000),
+      date: today(),
+      time: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"),
+      label: label,
+      savedAt: now.getTime(),
+      data: data
+    };
+    var all = readHist();
+    all.push(entry);
+    all.sort(function (a, b) { return a.savedAt - b.savedAt; });
+    var keep = all.slice(-KEEP), drop = all.slice(0, Math.max(0, all.length - KEEP));
+    writeHist(keep);
+    var ref = fbRef(entry.id);
+    if (ref) { try { ref.set(entry); } catch (e) {} }
+    drop.forEach(function (h) { var r = fbRef(h.id); if (r) { try { r.remove(); } catch (e) {} } });
+  }
+  window.saveHistoryNow = function (label) { saveEntry(label || "Saved", snapshot()); };
+
+  /* ----- Sync with other phones through Firebase ----- */
+  function mergeRemote(entry) {
+    if (!entry || !entry.id) return;
+    var all = readHist();
+    if (all.some(function (h) { return h.id === entry.id; })) return;
+    all.push(entry);
+    all.sort(function (a, b) { return a.savedAt - b.savedAt; });
+    var keep = all.slice(-KEEP), drop = all.slice(0, Math.max(0, all.length - KEEP));
+    writeHist(keep);
+    drop.forEach(function (h) { var r = fbRef(h.id); if (r) { try { r.remove(); } catch (e) {} } });
+  }
+  function removeLocal(id) { writeHist(readHist().filter(function (h) { return h.id !== id; })); }
+  window.__mergeHistoryEntry = mergeRemote;   // for testing
+  (function connectHistory() {
+    var hr = null;
+    try { hr = (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-history") : null; } catch (e) { hr = null; }
+    if (!hr) return;
+    try {
+      hr.on("child_added", function (snap) { mergeRemote(snap.val()); });
+      hr.on("child_removed", function (snap) { removeLocal(snap.key); });
+    } catch (e) {}
+  })();
+
+  function resetEntries() {
+    dataKeys().forEach(function (k) {
+      if (/^glist-state/.test(k)) {
+        localStorage.setItem(k, JSON.stringify({ state: [], unknownCounter: 0 }));
+      } else if (/^gl-stars-/.test(k) || k === "gl-check-done" || k === "gl-check-oos") {
+        localStorage.removeItem(k);
+      }
+    });
+    try { state = []; unknownCounter = 0; render(); renderPick(); renderFloatCur(); save(); } catch (e) {}
+  }
+  function checkMidnight() {
+    var now = today(), last = null;
+    try { last = localStorage.getItem(LAST_KEY); } catch (e) {}
+    if (last === now) return;
+    if (last) {
+      // First open after midnight: the lists still hold yesterday's final state
+      saveEntry("Midnight", snapshot());
+      resetEntries();
+    }
+    try { localStorage.setItem(LAST_KEY, now); } catch (e) {}
+  }
+
+  /* ----- Restore helpers ----- */
+  function listName(id) { return (typeof NAMES !== "undefined" && NAMES && NAMES[id]) || id; }
+  function savedState(entry, id) { var v = parse(entry.data[keyFor(id, "glist-state")], null); return (v && v.state) || []; }
+  function currentState(id) {
+    if (id === LIST) return state.slice();
+    var v = parse(localStorage.getItem(keyFor(id, "glist-state")), null);
+    return (v && v.state) || [];
+  }
+  function currentUnknown(id) {
+    if (id === LIST) return unknownCounter;
+    var v = parse(localStorage.getItem(keyFor(id, "glist-state")), null);
+    return (v && v.unknownCounter) || 0;
+  }
+  function sameItem(a, b) {
+    if (a.k !== null && b.k !== null && a.k !== undefined && b.k !== undefined) return a.k === b.k;
+    return String(a.text).trim().toLowerCase() === String(b.text).trim().toLowerCase();
+  }
+  function writeState(id, arr, unk) {
+    if (id === LIST) { state = arr; unknownCounter = unk; save(); render(); renderPick(); renderFloatCur(); }
+    else localStorage.setItem(keyFor(id, "glist-state"), JSON.stringify({ state: arr, unknownCounter: unk }));
+  }
+  function restoreList(entry, id, mode, update) {
+    var saved = savedState(entry, id);
+    var cur = currentState(id);
+    var unk = currentUnknown(id);
+    var out;
+    if (mode === "replace") {
+      out = saved.map(function (s) { return Object.assign({}, s); });
+      unk = Math.max(unk, saved.length + 1);
+    } else {
+      out = cur.slice();
+      saved.forEach(function (s) {
+        var i = out.findIndex(function (c) { return sameItem(c, s); });
+        if (i === -1) out.push(Object.assign({}, s));
+        else if (update) out[i] = Object.assign({}, out[i], { qty: s.qty, raw: s.raw });
+      });
+    }
+    writeState(id, out, unk);
+    // Stars for this list
+    var sKey = "gl-stars-" + id;
+    var savedStars = parse(entry.data[sKey], []);
+    var nowStars = mode === "replace" ? savedStars : Array.from(new Set(parse(localStorage.getItem(sKey), []).concat(savedStars)));
+    try { localStorage.setItem(sKey, JSON.stringify(nowStars)); } catch (e) {}
+    if (id === LIST) { try { render(); renderPick(); renderFloatCur(); } catch (e) {} }
+  }
+
+  /* ----- Overlay ----- */
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function btn(text, fn, cls) { var b = el("button", cls || "hist-day", text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function deleteEntry(h) {
+    writeHist(readHist().filter(function (x) { return x.id !== h.id; }));
+    var r = fbRef(h.id);
+    if (r) { try { r.remove(); } catch (e) {} }
+    showToast("Save deleted");
+  }
+  function openHistory() {
+    var old = document.getElementById("histBack"); if (old) old.remove();
+    var back = el("div", "hist-back"); back.id = "histBack";
+    var box = el("div", "hist-box");
+    function close() { back.remove(); }
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    var closeBtn = btn("Close", close, "hist-close");
+
+    function showDays() {
+      box.replaceChildren(el("h2", "", "History"));
+      var hist = readHist();
+      if (!hist.length) box.append(el("div", "hist-empty", "No history yet."));
+      hist.slice().reverse().forEach(function (h) {
+        var b = btn(h.date + " " + h.time + " · " + h.label, function () {
+          if (b.dataset.held === "1") { b.dataset.held = ""; return; }   // a long press already opened it
+          showEntry(h);
+        });
+        // Long press opens the save with its lists and the options to restore or delete
+        var timer = null;
+        b.addEventListener("pointerdown", function () {
+          b.dataset.held = "";
+          timer = setTimeout(function () { b.dataset.held = "1"; showEntry(h); }, 450);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+          b.addEventListener(ev, function () { clearTimeout(timer); });
+        });
+        b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        box.append(b);
+      });
+      box.append(closeBtn);
+    }
+    function showEntry(h) {
+      box.replaceChildren(el("h2", "", h.date + " " + h.time + " · " + h.label));
+      var ids = [];
+      Object.keys(h.data || {}).forEach(function (k) {
+        var m = /^glist-(master|state)(?:-(.+))?$/.exec(k);
+        if (m) { var id = m[2] || "kitchen"; if (ids.indexOf(id) === -1) ids.push(id); }
+      });
+      if (!ids.length) box.append(el("div", "hist-empty", "Nothing was saved in this entry."));
+      ids.forEach(function (id) {
+        box.append(el("div", "hist-sec", listName(id)));
+        var master = parse(h.data[keyFor(id, "glist-master")], []);
+        var onList = savedState(h, id);
+        var starred = parse(h.data["gl-stars-" + id], []);
+        box.append(el("div", "hist-line", "Master items: " + (Array.isArray(master) ? master.length : 0)));
+        box.append(el("div", "hist-line", "On the Current list: " + (onList.length ? onList.map(function (x) { return x.text; }).join(", ") : "none")));
+        box.append(el("div", "hist-line", "Recommended: " + (starred.length ? starred.join(", ") : "none")));
+        if (onList.length) box.append(btn("Restore " + listName(id), function () { showRestore(h, id); }, "hist-close"));
+      });
+      var del = btn("Delete this save", function () {
+        if (!confirm("Delete this save? It can't be undone.")) return;
+        deleteEntry(h);
+        showDays();
+      }, "hist-close");
+      del.style.background = "#d70015";
+      var back2 = btn("Back", showDays, "hist-close");
+      box.append(del, back2, closeBtn);
+    }
+    function showRestore(h, id) {
+      box.replaceChildren(el("h2", "", "Restore " + listName(id)));
+      box.append(el("div", "hist-line", "From " + h.date + " " + h.time + " · " + h.label + "."));
+      box.append(btn("Replace the current list", function () {
+        restoreList(h, id, "replace", false);
+        showToast("Restored " + listName(id));
+        close();
+      }, "hist-day"));
+      box.append(btn("Add to the current list", function () {
+        var saved = savedState(h, id), cur = currentState(id);
+        var dups = saved.filter(function (s) { return cur.some(function (c) { return sameItem(c, s); }); });
+        if (!dups.length) {
+          restoreList(h, id, "add", false);
+          showToast("Added to " + listName(id));
+          close();
+          return;
+        }
+        showDuplicates(h, id, dups);
+      }, "hist-day"));
+      box.append(btn("Back", function () { showEntry(h); }, "hist-close"));
+    }
+    function showDuplicates(h, id, dups) {
+      box.replaceChildren(el("h2", "", "Already on the list"));
+      box.append(el("div", "hist-line", dups.map(function (d) { return d.text; }).join(", ") + " " + (dups.length === 1 ? "is" : "are") + " already on this list."));
+      box.append(btn("Skip them, add the rest", function () {
+        restoreList(h, id, "add", false); showToast("Added to " + listName(id)); close();
+      }, "hist-day"));
+      box.append(btn("Add the rest and update their amounts", function () {
+        restoreList(h, id, "add", true); showToast("Added to " + listName(id)); close();
+      }, "hist-day"));
+      box.append(btn("Back", function () { showRestore(h, id); }, "hist-close"));
+    }
+
+    showDays();
+    back.append(box);
+    document.body.append(back);
+  }
+  document.getElementById("btnHistory").addEventListener("click", openHistory);
+
+  checkMidnight();
+  setInterval(checkMidnight, 60 * 1000);
+})();
+</script>
+
+<script>
+/* ---------- Settings menu in the top bar ---------- */
+(function () {
+  var btn = document.getElementById("btnSettings");
+  var menu = document.getElementById("settingsMenu");
+  function setOpen(open) {
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  btn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+  document.addEventListener("click", function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false);
+  });
+  // Close after choosing an action, but keep it open while picking a colour
+  menu.addEventListener("click", function (e) {
+    var item = e.target.closest("button.menu-item");
+    if (item) setOpen(false);
+  });
+})();
+</script>
+
+<script>
+/* ---------- Stars synced through Firebase ---------- */
+(function () {
+  var _set = Storage.prototype.setItem, _rm = Storage.prototype.removeItem;
+  function starRef(scope) {
+    try { return (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-stars/" + scope) : null; } catch (e) { return null; }
+  }
+  function pushStars(scope, arr) {
+    var r = starRef(scope);
+    if (r) { try { r.set(arr).catch(function () {}); } catch (e) {} }
+  }
+  function refreshLists() {
+    try { render(); } catch (e) {}
+    try { renderPick(); } catch (e) {}
+    try { renderFloatCur(); } catch (e) {}
+  }
+  // Any change to a star list on this phone is also saved to Firebase
+  Storage.prototype.setItem = function (k, v) {
+    _set.call(this, k, v);
+    if (this === localStorage && k.indexOf("gl-stars-") === 0) {
+      var arr = []; try { arr = JSON.parse(v) || []; } catch (e) {}
+      pushStars(k.slice("gl-stars-".length), arr);
+    }
+  };
+  Storage.prototype.removeItem = function (k) {
+    _rm.call(this, k);
+    if (this === localStorage && k.indexOf("gl-stars-") === 0) pushStars(k.slice("gl-stars-".length), []);
+  };
+  // Stars set on another phone appear here (written without pushing back)
+  function applyRemote(scope, arr) {
+    _set.call(localStorage, "gl-stars-" + scope, JSON.stringify(arr || []));
+    refreshLists();
+  }
+  window.__starRemote = applyRemote;   // for testing
+  (function connectStars() {
+    var sr = null;
+    try { sr = (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-stars") : null; } catch (e) { sr = null; }
+    if (!sr) return;
+    try {
+      sr.on("child_added", function (s) { applyRemote(s.key, s.val()); });
+      sr.on("child_changed", function (s) { applyRemote(s.key, s.val()); });
+      sr.on("child_removed", function (s) { _rm.call(localStorage, "gl-stars-" + s.key); refreshLists(); });
+    } catch (e) {}
+  })();
+})();
+</script>
+
+<script>
+/* ---------- Settings > Update app ---------- */
+document.getElementById("btnUpdate").addEventListener("click", function () {
+  if (window.AndroidUpdate) {
+    showToast("Checking for the latest version…");
+    window.AndroidUpdate.check();          // the app fetches GitHub and reloads if there is a new version
+  } else {
+    location.reload();                     // in a normal browser, just reload the page
+  }
+});
+window.onUpdateResult = function (msg) { showToast(msg); };
+</script>
+</body>
+</html>
