@@ -852,6 +852,7 @@ const DEFAULT_MASTER = [
         </span>
         <button class="menu-item" id="abMaster" type="button"><span class="menu-ico">📋</span><span class="menu-label">Master list</span></button>
         <button class="menu-item" id="btnHistory" type="button"><span class="menu-ico">🕘</span><span class="menu-label">History</span></button>
+        <button class="menu-item" id="btnUpdate" type="button"><span class="menu-ico">⟳</span><span class="menu-label">Update app</span></button>
       </div>
     </div>
   </header>
@@ -3846,6 +3847,19 @@ renderFloatCur();
     } catch (e) {}
   })();
 })();
+</script>
+
+<script>
+/* ---------- Settings > Update app ---------- */
+document.getElementById("btnUpdate").addEventListener("click", function () {
+  if (window.AndroidUpdate) {
+    showToast("Checking for the latest version…");
+    window.AndroidUpdate.check();          // the app fetches GitHub and reloads if there is a new version
+  } else {
+    location.reload();                     // in a normal browser, just reload the page
+  }
+});
+window.onUpdateResult = function (msg) { showToast(msg); };
 </script>
 </body>
 </html>
