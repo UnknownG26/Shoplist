@@ -808,6 +808,8 @@ const DEFAULT_MASTER = [
   .settings-menu .menu-label { flex: 1; }
   /* The pop-up Current list is hidden; "On your current list" is the only one */
   #floatCur { display: none !important; }
+  /* TEST: blue logo, to check the Update app button (remove after the test) */
+  .logo { background: #1e6fd9 !important; }
 </style>
 <script>
   try {
@@ -852,6 +854,7 @@ const DEFAULT_MASTER = [
         </span>
         <button class="menu-item" id="abMaster" type="button"><span class="menu-ico">📋</span><span class="menu-label">Master list</span></button>
         <button class="menu-item" id="btnHistory" type="button"><span class="menu-ico">🕘</span><span class="menu-label">History</span></button>
+        <button class="menu-item" id="btnUpdate" type="button"><span class="menu-ico">⟳</span><span class="menu-label">Update app</span></button>
       </div>
     </div>
   </header>
@@ -3847,5 +3850,16 @@ renderFloatCur();
   })();
 })();
 </script>
+
+/* ---------- Settings > Update app ---------- */
+document.getElementById("btnUpdate").addEventListener("click", function () {
+  if (window.AndroidUpdate) {
+    showToast("Checking for the latest version…");
+    window.AndroidUpdate.check();          // the app fetches GitHub and reloads if there is a new version
+  } else {
+    location.reload();                     // in a normal browser, just reload the page
+  }
+});
+window.onUpdateResult = function (msg) { showToast(msg); };
 </body>
 </html>
