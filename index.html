@@ -750,6 +750,62 @@ const DEFAULT_MASTER = [
 @keyframes splashName { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #splash, #splash * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+  .gang-sel { display: flex; gap: 8px; margin: 10px 0 8px; }
+  .gang-sel[hidden] { display: none !important; }
+  .gang-sel button { flex: 1; min-height: 44px; border-radius: 14px; border: 1px solid var(--line, #d9d4c7); background: var(--surface, #fff); color: var(--text, #222); font-weight: 700; }
+  .gang-sel button[aria-pressed="true"] { background: var(--accent, #b8432f); color: var(--accent-contrast, #fff); border-color: transparent; }
+  #checkView { display: none; }
+  body.check-mode #checkView { display: block; }
+  body.check-mode #list, body.check-mode .list-head, body.check-mode .typing-below, body.check-mode #pickView { display: none !important; }
+  .check-rows { list-style: none; margin: 8px 0 0; padding: 0; }
+  .check-rows li.item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .check-rows li.item .name { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .check-rows li.item .name.done { text-decoration: line-through; opacity: .55; }
+  .check-rows .ck { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .check-rows .ck input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent, #b8432f); }
+  .check-rows .rename-in { flex: 1; min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); padding: 0 8px; font-size: 16px; background: var(--card); color: var(--text, #222); }
+  .check-rows .row-top { display: flex; align-items: center; gap: 10px; }
+  .check-rows .row-boxes { display: flex; gap: 18px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .check-rows .cb { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .check-rows .cb input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent, #b8432f); }
+  .check-rows li.is-out .txt { color: var(--muted); }
+  .check-rows .tick { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; border: 2px solid var(--muted, #888); background: none; display: grid; place-items: center; font-size: 15px; color: #fff; }
+  .check-rows .tick[aria-checked="true"] { background: var(--accent, #b8432f); border-color: var(--accent, #b8432f); }
+  .check-rows .txt { flex: 1; min-width: 0; font-size: 16px; }
+  .check-rows .txt.done { text-decoration: line-through; opacity: .55; }
+  .check-rows .del { background: none; border: 0; color: var(--muted, #888); font-size: 22px; line-height: 1; padding: 4px 8px; }
+  .check-add { display: flex; gap: 8px; margin-top: 12px; }
+  .check-add input { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--line, #d9d4c7); padding: 0 12px; background: var(--surface, #fff); color: var(--text, #222); font-size: 16px; }
+  .check-add button { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent, #b8432f); color: #fff; font-weight: 700; }
+  .check-count-empty { color: var(--muted, #888); padding: 16px 4px; border: 0 !important; background: none !important; }
+  body.check-mode .mode-switch, body.check-mode .gang-sel { display: none !important; }
+  .star-mark { color: var(--gold, #c9a227); font-size: 14px; margin-left: 2px; }
+  .starbtn { color: var(--muted, #888); }
+  .star-tap { cursor: pointer; }
+  .card-star { display: flex; justify-content: center; margin-top: 6px; }
+  .card-star .star-mark { font-size: 22px; }
+  .card-star .starbtn { font-size: 22px; background: none; border: 0; padding: 4px 8px; }
+  .app-bar .prep-only { display: none; }
+  body.check-mode .app-bar .bar-wrap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.check-mode #abCurrent, body.check-mode #abNew, body.check-mode #abCopy { display: none !important; }
+  body.check-mode .app-bar .prep-only { display: block; }
+  /* Daily reset and history */
+  .hist-back { position: fixed; inset: 0; background: rgba(20,12,5,.45); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .hist-box { background: var(--card); border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; max-height: 88dvh; overflow-y: auto; box-sizing: border-box; }
+  .hist-box h2 { margin: 0 0 10px; font-size: 20px; }
+  .hist-box .hist-day { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; }
+  .hist-box .hist-sec { margin: 10px 0 2px; font-weight: 700; }
+  .hist-box .hist-line { margin: 0 0 2px 8px; font-size: 15px; color: var(--ink); }
+  .hist-box .hist-close { width: 100%; min-height: 46px; margin-top: 10px; border-radius: 14px; border: 0; background: var(--accent, #b8432f); color: #fff; font-weight: 700; }
+  .hist-box .hist-empty { color: var(--muted); }
+  .header-actions { position: relative; }
+  .settings-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 200px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .settings-menu[hidden] { display: none; }
+  .settings-menu .menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); font-size: 15px; text-align: left; width: 100%; box-sizing: border-box; }
+  .settings-menu .menu-item:hover { background: var(--hover, #f2f2ef); }
+  .settings-menu .menu-ico { width: 24px; text-align: center; }
+  .settings-menu .accent-wrap { position: relative; }
+  .settings-menu .menu-label { flex: 1; }
 </style>
 <script>
   try {
@@ -776,6 +832,7 @@ const DEFAULT_MASTER = [
   <div class="list-drop" id="listDrop">
     <button type="button" data-list="kitchen">Kitchen</button>
     <button type="button" data-list="service">Service</button>
+    <button type="button" data-list="prepcheck">Preparation check</button>
   </div>
   <header>
     <div class="logo" id="btnLogo" role="button" tabindex="0" title="Change list · hold to rename" style="cursor:pointer">Shopping</div>
@@ -783,14 +840,24 @@ const DEFAULT_MASTER = [
       <h1 id="listTitle">Kitchen</h1>
           </div>
     <div class="header-actions">
-      <span class="accent-wrap">
-        <button class="iconbtn" id="btnAccent" tabindex="-1" aria-hidden="true"><span class="swatch"></span></button>
-        <input type="color" id="accentPicker" class="accent-input" title="Theme color — hold to reset" aria-label="Theme color">
-      </span>
-      <button class="iconbtn" id="abMaster" type="button" title="List" aria-label="List">📋</button>
-      <button class="iconbtn" id="btnTheme" title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
+      <button class="iconbtn" id="btnTheme" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
+      <button class="iconbtn" id="btnSettings" type="button" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+      <div class="settings-menu" id="settingsMenu" hidden>
+        <span class="accent-wrap menu-item">
+          <button class="iconbtn" id="btnAccent" tabindex="-1" aria-hidden="true"><span class="swatch"></span></button>
+          <input type="color" id="accentPicker" class="accent-input" title="Theme color — hold to reset" aria-label="Theme color">
+          <span class="menu-label">Theme colour</span>
+        </span>
+        <button class="menu-item" id="abMaster" type="button"><span class="menu-ico">📋</span><span class="menu-label">Master list</span></button>
+        <button class="menu-item" id="btnHistory" type="button"><span class="menu-ico">🕘</span><span class="menu-label">History</span></button>
+      </div>
     </div>
   </header>
+    <div class="gang-sel" id="gangSel" role="group" aria-label="Bring from Gangnam part" hidden>
+    <button type="button" data-gsub="gangnam" aria-pressed="false">Kitchen</button>
+    <button type="button" data-gsub="gangnam-service" aria-pressed="false">Service</button>
+  </div>
+
 </div>
 
 <div class="wrap">
@@ -811,6 +878,14 @@ const DEFAULT_MASTER = [
     </span>
   </div>
   <div id="list"></div>
+  <div id="checkView" aria-label="Preparation check">
+    <div class="list-head"><h2>Preparation check</h2><span class="count" id="checkCount"></span></div>
+    <ul class="check-rows" id="checkRows"></ul>
+    <form class="check-add" id="checkForm" autocomplete="off">
+      <input id="checkInput" type="text" placeholder="Add a task" aria-label="New task">
+      <button type="submit">Add</button>
+    </form>
+  </div>
 </div>
 
   <div class="typing-below">
@@ -928,6 +1003,8 @@ const DEFAULT_MASTER = [
   <button id="abNew" type="button"><span class="ico">🆕</span>New list</button>
   <button id="abCopy" type="button"><span class="ico">⧉</span>Copy</button>
   <button id="abMode" type="button"><span class="ico" id="abModeIco">＋</span><span id="abModeText">Quick pick</span></button>
+  <button id="prepSelAll" type="button" class="prep-only"><span class="ico">☑</span>Select all</button>
+  <button id="prepUnselAll" type="button" class="prep-only"><span class="ico">☐</span>Unselect all</button>
 </div></nav>
 
 <!-- Floating current list: collapsible, with edit / remove like Pick mode -->
@@ -945,6 +1022,7 @@ const DEFAULT_MASTER = [
     <h2>Choose a list</h2>
         <button class="layout-card" data-list="kitchen"><strong>Kitchen</strong></button>
     <button class="layout-card" data-list="service"><strong>Service</strong></button>
+    <button class="layout-card" data-list="prepcheck"><strong>Preparation check</strong></button>
     <button class="layout-keep" id="listKeep">Keep current list</button>
   </div>
 </div>
@@ -1155,10 +1233,22 @@ try {
     localStorage.setItem("gl-gangnam-added", "1");
   }
 } catch (err) {}
+try {
+  if (!CUSTOM_LISTS.some(c => c.id === "gangnam-service")) {
+    CUSTOM_LISTS.push({ id: "gangnam-service", name: "Service", parent: "gangnam", hidden: true });
+    localStorage.setItem("gl-custom-lists", JSON.stringify(CUSTOM_LISTS));
+  }
+} catch (err) {}
+try {
+  if (!localStorage.getItem("gl-gangsvc-reset-1")) {
+    ["glist-master-gangnam-service", "glist-state-gangnam-service", "glist-last-gangnam-service"].forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("gl-gangsvc-reset-1", "1");
+  }
+} catch (err) {}
 function keyFor(id, base) { return id === "kitchen" ? base : base + "-" + id; }
 try { const sv = localStorage.getItem("gl-list"); if (sv === "service" || sv === "kitchen" || CUSTOM_LISTS.some(c => c.id === sv)) LIST = sv; } catch (err) {}
 function listKey(base) { return LIST === "kitchen" ? base : base + "-" + LIST; }
-function sharedPath() { return LIST === "kitchen" ? "lists/main" : "lists/" + LIST; }
+function sharedPath() { if (LIST === "gangnam-service") return "lists/gangnam-service-v2"; return LIST === "kitchen" ? "lists/main" : "lists/" + LIST; }
 let master = loadMaster();
 let KEYS = {};
 function loadMaster() {
@@ -1340,7 +1430,7 @@ function removeItem(raw) {
   if (idx === -1) {
     idx = state.findIndex(e => norm(e.text).includes(n) || n.includes(norm(e.text)));
   }
-  if (idx !== -1) state.splice(idx, 1);
+  if (idx !== -1) { setStar(state[idx].text, false); state.splice(idx, 1); }
 }
 function changeQty(itemRaw, qtyRaw) {
   const { text } = splitQty(itemRaw);
@@ -1613,6 +1703,65 @@ function startEdit(e, nameSpan) {
   inp.focus();
   inp.select();
 }
+
+/* ---------- Recommended stars (per list) ---------- */
+function starsKey(scope) { return "gl-stars-" + (scope || LIST); }
+function starKey(text) { return String(text).trim().toLowerCase(); }
+function starSet(scope) { try { return JSON.parse(localStorage.getItem(starsKey(scope))) || []; } catch (e) { return []; } }
+function isStarred(text, scope) { return starSet(scope).indexOf(starKey(text)) !== -1; }
+function toggleStar(text, scope) {
+  const a = starSet(scope), k = starKey(text), i = a.indexOf(k);
+  if (i === -1) a.push(k); else a.splice(i, 1);
+  try { localStorage.setItem(starsKey(scope), JSON.stringify(a)); } catch (e) {}
+}
+function setStar(text, on, scope) {
+  const a = starSet(scope), k = starKey(text), i = a.indexOf(k);
+  if (on && i === -1) a.push(k);
+  if (!on && i !== -1) a.splice(i, 1);
+  try { localStorage.setItem(starsKey(scope), JSON.stringify(a)); } catch (e) {}
+}
+let starPending = null;   // name of a master item whose star is waiting for the amount prompt
+function masterStarTap(it) {
+  if (isStarred(it.n)) {
+    setStar(it.n, false);
+    state = state.filter(e => e.k !== it.id);
+    save(); render(); renderPick(); renderFloatCur(); renderMasterModal();
+    return;
+  }
+  starPending = it.n;
+  openPickSheet(it);
+}
+function listStarTap(e) {
+  const name = display(e);
+  if (isStarred(name)) {
+    setStar(name, false);
+    state = state.filter(x => x !== e);
+    save(); render(); renderPick(); renderFloatCur();
+    return;
+  }
+  setStar(name, true);
+  openEditSheet(e);
+}
+function starMark(on, onRemove) {
+  const s = document.createElement("span");
+  s.className = "star-mark"; s.textContent = "\u2605"; s.title = "Recommended";
+  s.hidden = !on;
+  if (onRemove) {
+    s.classList.add("star-tap");
+    s.setAttribute("role", "button"); s.setAttribute("aria-label", "Remove recommendation");
+    s.addEventListener("click", function (ev) { ev.stopPropagation(); onRemove(); });
+  }
+  return s;
+}
+function starButton(on, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ibtn starbtn" + (on ? " on" : "");
+  b.textContent = on ? "\u2605" : "\u2606";
+  b.title = on ? "Remove recommendation" : "Recommend";
+  b.setAttribute("aria-label", b.title);
+  b.onclick = onClick;
+  return b;
+}
 function display(e) {
   return e.raw !== undefined ? e.raw : e.text + (e.qty ? " " + e.qty : "");
 }
@@ -1673,6 +1822,8 @@ function render() {
       name.title = "Tap to edit";
       name.addEventListener("click", () => { if (!moveMode) openEditSheet(e); });
       row.appendChild(name);
+      const starOn = isStarred(display(e));
+      row.appendChild(starMark(starOn, () => listStarTap(e)));
       if (e.k === null) {
         const tag = document.createElement("span");
         tag.className = "unknown-tag";
@@ -1687,6 +1838,7 @@ function render() {
         row.appendChild(b);
       };
       mk("⇅", "Move to another spot", () => { moveMode = e; render(); }, false, "mvbtn");
+      if (!starOn) mk("\u2606", "Recommend", () => listStarTap(e), false, "starbtn");
       mk("✎", "Edit", () => openEditSheet(e));
       mk("✕", "Take out", () => removeEntry(e), true);
       div.appendChild(row);
@@ -1815,6 +1967,7 @@ document.getElementById("btnNew").onclick = () => {
   const n = state.length;
   askConfirm("Start a new list? This clears all " + n + (n === 1 ? " item" : " items") + " from your current list.", () => {
     const previous = state.slice();
+    if (window.saveHistoryNow) window.saveHistoryNow("New list");
     rememberLastOrder();
     state = []; save(); render(); renderPick();
     showToast("New list started", { label: "Undo", fn: () => { if (!state.length) { state = previous; save(); render(); renderPick(); } } });
@@ -1848,10 +2001,13 @@ function showToast(msg, action) {
 function removeEntry(e) {
   const i = state.indexOf(e);
   if (i < 0) return;
-  state.splice(i, 1); save(); render(); renderPick();
+  const wasStarred = isStarred(display(e));
+  state.splice(i, 1); setStar(display(e), false); save(); render(); renderPick(); renderFloatCur();
   showToast("Removed " + display(e), { label: "Undo", fn: () => {
     if (state.includes(e)) return;
-    state.splice(Math.min(i, state.length), 0, e); save(); render(); renderPick();
+    state.splice(Math.min(i, state.length), 0, e);
+    if (wasStarred) setStar(display(e), true);
+    save(); render(); renderPick(); renderFloatCur();
   } });
 }
 function rememberLastOrder() {
@@ -1913,6 +2069,9 @@ function renderMasterModal() {
       name.className = "name";
       name.textContent = it.n;
       row.appendChild(name);
+      const mOn = isStarred(it.n);
+      row.appendChild(starMark(mOn, () => masterStarTap(it)));
+      if (!mOn) row.appendChild(starButton(false, () => masterStarTap(it)));
       const mk = (label, title, fn, rm, extra) => {
         const b = document.createElement("button");
         b.className = "ibtn" + (rm ? " rm" : "") + (extra ? " " + extra : "");
@@ -2373,7 +2532,9 @@ function remainingPick() {
   restoreRemovedPicks();
   const q = norm(pickQuery);
   return pickQueue.filter(it => {
-    if (pickDecided.has(it.id) || state.some(e => e.k === it.id)) return false;
+    if (pickDecided.has(it.id)) return false;
+    // Starred items stay in place in this list while they are on the Current list
+    if (state.some(e => e.k === it.id) && !isStarred(it.n)) return false;
     if (!q) return true;
     const n = norm(it.n);
     return n.includes(q) || scoreMatch(q, n) >= 0.6;
@@ -2405,7 +2566,8 @@ function renderPick() {
     const del = document.createElement("button");
     del.type = "button"; del.className = "cur-btn cur-del"; del.textContent = "✕"; del.title = "Remove";
     del.onclick = () => removeEntry(e);
-    row.append(txt, edit, del);
+    const dOn = isStarred(display(e));
+    row.append(txt, starMark(dOn, () => listStarTap(e)), edit, del);
     cur.appendChild(row);
   });
   if (!curItems.length) { const d = document.createElement("div"); d.className = "none"; d.textContent = "Nothing yet"; cur.appendChild(d); }
@@ -2449,6 +2611,7 @@ function renderPick() {
     cardEl.style.display = "";
     pickCardItem = rows[0];
     document.getElementById("cardName").textContent = pickCardItem.n;
+    renderCardStar(pickCardItem.n);
     document.getElementById("cardPos").textContent = "Item " + posOf.get(pickCardItem.id) + " of " + total;
     return;
   }
@@ -2469,16 +2632,36 @@ function renderPick() {
     ps.className = "pick-row-pos";
     ps.textContent = "Item " + posOf.get(it.id) + " of " + total;
     info.append(nm, ps);
+    const pOn = isStarred(it.n);
+    const pStar = starMark(pOn, () => masterStarTap(it));
+    nm.after(pStar);
     const skip = document.createElement("button");
     skip.type = "button"; skip.className = "r-skip"; skip.textContent = "✕ Skip";
     skip.onclick = () => skipPick(it.id);
     const add = document.createElement("button");
     add.type = "button"; add.className = "r-add"; add.textContent = "✓ Add";
     add.onclick = () => openPickSheet(it);
-    row.append(info, skip, add);
+    if (!pOn) {
+      const pBtn = starButton(false, () => masterStarTap(it));
+      row.append(info, pBtn, skip, add);
+    } else {
+      row.append(info, skip, add);
+    }
     attachSwipeSkip(row, () => skipPick(it.id), goBackPick);
     listEl.appendChild(row);
   }
+}
+function renderCardStar(name) {
+  const host = document.getElementById("cardName");
+  let box = document.getElementById("cardStarBox");
+  if (box) box.remove();
+  box = document.createElement("div");
+  box.id = "cardStarBox"; box.className = "card-star";
+  const on = isStarred(name);
+  box.appendChild(on
+    ? starMark(true, () => masterStarTap(pickCardItem))
+    : starButton(false, () => masterStarTap(pickCardItem)));
+  host.after(box);
 }
 function resetSheet() {
   pickAmountVal = 0; pickUnit = ""; pickSizeVal = "";
@@ -2503,6 +2686,7 @@ function openManualSheet(prefill) {
   setTimeout(() => inp.focus(), 50);
 }
 function closePickSheet() {
+  starPending = null;
   pickTarget = null; pickManual = false; pickEditEntry = null;
   document.getElementById("pickConfirm").textContent = "Add to list";
   document.getElementById("pickOverlay").classList.remove("open");
@@ -2584,6 +2768,8 @@ function confirmPick() {
   if (k === null) entry.ord = unknownCounter++;
   state.push(entry);
   if (!pickManual && k !== null) pickHistory.push({ id: k, type: "add" });
+  if (starPending !== null && starPending === text) setStar(text, true);
+  starPending = null;
   closePickSheet();
   save(); render(); renderPick();
   showToast("Added " + text + " to your list");
@@ -2638,6 +2824,7 @@ function goBackPick() {
     } else if (h.type === "add") {
       const e = state.find(x => x.k === h.id);
       if (!e) continue;
+      setStar(e.text, false);
       state = state.filter(x => x !== e); save(); render();
       const m = master.find(x => x.id === h.id); name = m ? m.n : "item";
       renderPick();
@@ -2757,6 +2944,12 @@ function paintCurBox(open) {
   box.classList.toggle("collapsed", !open);
   document.querySelector("#pickCurToggle span").textContent = (open ? "▾ " : "▸ ") + "On your current list";
 }
+// The bottom CURRENT LIST button also opens the "On your current list" drawer
+document.getElementById("abCurrent").addEventListener("click", () => {
+  const open = document.getElementById("pickCurBox").classList.contains("collapsed");
+  paintCurBox(open);
+  try { localStorage.setItem("glist-pick-cur", open ? "open" : "closed"); } catch (err) {}
+});
 document.getElementById("pickCurToggle").onclick = () => {
   const open = document.getElementById("pickCurBox").classList.contains("collapsed");
   paintCurBox(open);
@@ -2847,12 +3040,16 @@ openListChooser("start");
 
 /* ---------- Kitchen / Service lists ---------- */
 /* ---------- Rename by long press: logo, list names, mode tabs ---------- */
-const DEFAULT_NAMES = { brand: "Shopping", kitchen: "Kitchen", service: "Service", menu: "Manual", card: "Pick", list: "Scroll" };
+const DEFAULT_NAMES = { brand: "Shopping", kitchen: "Kitchen", service: "Service", prepcheck: "Preparation check", menu: "Manual", card: "Pick", list: "Scroll" };
 let NAMES = Object.assign({}, DEFAULT_NAMES);
 try { Object.assign(NAMES, JSON.parse(localStorage.getItem("gl-names")) || {}); } catch (err) {}
 CUSTOM_LISTS.forEach(c => { if (!NAMES[c.id]) NAMES[c.id] = c.name; });
+function listDisplayName(id) {
+  const c = CUSTOM_LISTS.find(x => x.id === id);
+  return NAMES[c && c.parent ? c.parent : id] || "Shopping";
+}
 function setLogoText() {
-  const words = (NAMES[LIST] || "Shopping").trim().split(/\s+/);
+  const words = listDisplayName(LIST).trim().split(/\s+/);
   const logo = document.getElementById("btnLogo");
   logo.textContent = "";
   words.forEach((w, i) => { if (words.length === 2 && i) logo.appendChild(document.createElement("br")); logo.appendChild(document.createTextNode(words.length === 2 ? w : (i ? " " : "") + w)); });
@@ -2962,7 +3159,7 @@ function renderListChoices() {
   const drop = document.getElementById("listDrop");
   const box = document.querySelector("#ovList .layout-box");
   const keep = document.getElementById("listKeep");
-  CUSTOM_LISTS.forEach(c => {
+  CUSTOM_LISTS.filter(c => !c.hidden).forEach(c => {
     const d = document.createElement("button");
     d.type = "button"; d.className = "dyn-list"; d.dataset.list = c.id; d.textContent = NAMES[c.id];
     d.addEventListener("click", () => chooseList(c.id));
@@ -3031,6 +3228,7 @@ function switchList(name) {
   setListTitle(); setLogoText();
   render(); renderMasterModal(); refreshPlaceholder();
   if (window.__pickRefresh) window.__pickRefresh();
+  if (window.syncGangSel) window.syncGangSel();
   connectShared();
 }
 function chooseList(name) {
@@ -3079,7 +3277,12 @@ function renderFloatCur() {
     const del = document.createElement("button");
     del.type = "button"; del.className = "cur-btn cur-del"; del.textContent = "✕"; del.title = "Remove";
     del.onclick = () => removeEntry(e);
-    row.append(txt, edit, del);
+    const fOn = isStarred(display(e));
+    const fStar = starMark(fOn, () => listStarTap(e));
+    const fStarBtn = fOn ? null : starButton(false, () => listStarTap(e));
+    row.append(txt, fStar);
+    if (fStarBtn) row.append(fStarBtn);
+    row.append(edit, del);
     body.appendChild(row);
   });
   if (!n) {
@@ -3111,6 +3314,443 @@ renderFloatCur();
 (function () {
   var sp = document.getElementById("splash");
   if (sp) setTimeout(function () { sp.remove(); }, 3100);
+})();
+</script>
+<script>
+(function () {
+  var SUBS = ["gangnam", "gangnam-service"];
+  function sync() {
+    var box = document.getElementById("gangSel");
+    if (!box) return;
+    var on = SUBS.indexOf(LIST) !== -1;
+    box.hidden = !on;
+    box.querySelectorAll("[data-gsub]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.gsub === LIST));
+    });
+  }
+  window.syncGangSel = sync;
+  document.querySelectorAll("[data-gsub]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.gsub;
+      if (id === LIST) return;
+      switchList(id);
+      var c = CUSTOM_LISTS.find(function (x) { return x.id === id; });
+      showToast("Opened " + (c ? c.name : id));
+      sync();
+    });
+  });
+  sync();
+})();
+</script>
+<script>
+(function () {
+  var TASKS = "gl-check-tasks", DONE = "gl-check-done";
+  var SEED = ["Coleslaw salad","Take out coxa and tender","Marination coxa and tender","Cut and marinate chicken","Spring onion","TTB and Jayuk salad","Mandu salad","Korean salad","Bibimguksu topping","Egg","Omurice egg","Herb chicken","Gunjung tteokbokki ingredients","Burger ingredients","Tteokkochi"];
+  (function seedOnce() {
+    try {
+      if (localStorage.getItem("gl-check-seeded-v2")) return;
+      var cur = null;
+      try { cur = JSON.parse(localStorage.getItem(TASKS)); } catch (e) {}
+      if (!cur || !cur.length) localStorage.setItem(TASKS, JSON.stringify(SEED));
+      localStorage.setItem("gl-check-seeded-v2", "1");
+    } catch (e) {}
+  })();
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-check]"));
+  function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function tasks() { try { return JSON.parse(localStorage.getItem(TASKS)) || []; } catch (e) { return []; } }
+  function saveTasks(list) { try { localStorage.setItem(TASKS, JSON.stringify(list)); } catch (e) {} }
+  function doneIds() {
+    try { var d = JSON.parse(localStorage.getItem(DONE)); if (d && d.date === today()) return d.ids || []; } catch (e) {}
+    return [];
+  }
+  function saveDone(ids) { try { localStorage.setItem(DONE, JSON.stringify({ date: today(), ids: ids })); } catch (e) {} }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function oosList() { try { return JSON.parse(localStorage.getItem("gl-check-oos")) || []; } catch (e) { return []; } }
+  function saveOos(a) { try { localStorage.setItem("gl-check-oos", JSON.stringify(a)); } catch (e) {} }
+  function reorderTasks(target, from) {
+    var arr = tasks();
+    if (from < 0 || from >= arr.length) return;
+    var item = arr.splice(from, 1)[0];
+    arr.splice(target, 0, item);
+    saveTasks(arr); render();
+  }
+  function renameTask(oldName, newName) {
+    newName = (newName || "").trim();
+    if (!newName || newName === oldName) { render(); return; }
+    saveTasks(tasks().map(function (x) { return x === oldName ? newName : x; }));
+    saveDone(doneIds().map(function (x) { return x === oldName ? newName : x; }));
+    saveOos(oosList().map(function (x) { return x === oldName ? newName : x; }));
+    var sk = starKey(oldName), nk = starKey(newName), st = starSet("prepcheck");
+    if (st.indexOf(sk) !== -1) {
+      st.splice(st.indexOf(sk), 1);
+      if (st.indexOf(nk) === -1) st.push(nk);
+      try { localStorage.setItem("gl-stars-prepcheck", JSON.stringify(st)); } catch (e) {}
+    }
+    render();
+  }
+  function tickBox(title, checked, onChange) {
+    var lab = el("label", "ck"); lab.title = title;
+    var cb = el("input"); cb.type = "checkbox"; cb.checked = checked;
+    cb.setAttribute("aria-label", title);
+    cb.addEventListener("change", onChange);
+    lab.append(cb);
+    return lab;
+  }
+  function iconBtn(label, title, fn) {
+    var b = el("button", "ibtn", label); b.type = "button"; b.title = title; b.setAttribute("aria-label", title);
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function render() {
+    var list = tasks(), done = doneIds(), out = oosList();
+    var box = document.getElementById("checkRows");
+    box.replaceChildren();
+    list.forEach(function (name, idx) {
+      var isDone = done.indexOf(name) !== -1;
+      var isOut = out.indexOf(name) !== -1;
+      var li = el("li", "item");
+      if (isOut) li.classList.add("is-out");
+
+      var grip = el("span", "grip", "\u2807"); grip.title = "Drag to move";
+      attachDrag(grip, li, box, reorderTasks);
+
+      var done1 = tickBox("Done", isDone, function () {
+        var ids = doneIds(), i = ids.indexOf(name);
+        if (i === -1) ids.push(name); else ids.splice(i, 1);
+        saveDone(ids); render();
+      });
+
+      var txt = el("span", "name" + (isDone ? " done" : ""), name);
+      txt.title = "Tap to rename";
+      txt.addEventListener("click", function () { startRename(li, name); });
+      var cOn = isStarred(name, "prepcheck");
+      var star = starMark(cOn, function () { toggleStar(name, "prepcheck"); render(); });
+
+      var oos = tickBox("Out of stock", isOut, function () {
+        var a = oosList(), i = a.indexOf(name);
+        if (i === -1) a.push(name); else a.splice(i, 1);
+        saveOos(a); render();
+      });
+      var oosTxt = el("span", "", "Out"); oos.append(oosTxt);
+
+      var ren = iconBtn("\u270E", "Rename", function () { startRename(li, name); });
+      var del = iconBtn("\u2715", "Delete", function () {
+        saveTasks(tasks().filter(function (x) { return x !== name; }));
+        saveDone(doneIds().filter(function (x) { return x !== name; }));
+        saveOos(oosList().filter(function (x) { return x !== name; }));
+        var st2 = starSet("prepcheck").filter(function (x) { return x !== starKey(name); });
+        try { localStorage.setItem("gl-stars-prepcheck", JSON.stringify(st2)); } catch (e) {}
+        render();
+      });
+      del.classList.add("rm");
+
+      var starBtn = cOn ? null : starButton(false, function () { toggleStar(name, "prepcheck"); render(); });
+      li.append(grip, done1, txt, star, oos);
+      if (starBtn) li.append(starBtn);
+      li.append(ren, del);
+      box.append(li);
+    });
+    if (!list.length) box.append(el("li", "check-count-empty", "No tasks yet. Add one below."));
+    var finished = list.filter(function (x) { return done.indexOf(x) !== -1; }).length;
+    document.getElementById("checkCount").textContent = list.length ? finished + " of " + list.length + " done" : "";
+  }
+
+  function startRename(li, name) {
+    var txt = li.querySelector(".name");
+    if (!txt || li.querySelector(".rename-in")) return;
+    var inp = el("input", "rename-in"); inp.type = "text"; inp.value = name;
+    var finished = false;
+    function finish(save) {
+      if (finished) return; finished = true;
+      if (save) renameTask(name, inp.value); else render();
+    }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") finish(false);
+    });
+    inp.addEventListener("blur", function () { finish(true); });
+    txt.replaceWith(inp);
+    inp.focus(); inp.select();
+  }
+
+  document.getElementById("checkForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("checkInput");
+    var name = input.value.trim();
+    if (!name) return;
+    var list = tasks();
+    if (list.indexOf(name) === -1) { list.push(name); saveTasks(list); }
+    input.value = "";
+    render();
+  });
+
+  document.getElementById("prepSelAll").addEventListener("click", function () {
+    saveDone(tasks().slice()); render();
+  });
+  document.getElementById("prepUnselAll").addEventListener("click", function () {
+    saveDone([]); render();
+  });
+  window.__renderChecklist = render;
+  function showChecklist() {
+    document.body.classList.remove("pick-mode");
+    document.body.classList.add("check-mode");
+    buttons.forEach(function (b) { b.classList.add("on"); });
+    document.querySelectorAll(".mode-switch [data-mode]").forEach(function (b) { b.classList.remove("on"); });
+    render();
+    window.scrollTo(0, 0);
+  }
+  function leaveChecklist() {
+    document.body.classList.remove("check-mode");
+    buttons.forEach(function (b) { b.classList.remove("on"); });
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", showChecklist); });
+  document.querySelectorAll(".mode-switch [data-mode]").forEach(function (b) { b.addEventListener("click", leaveChecklist); });
+  var _setMode = setMode;
+  setMode = function (m) { leaveChecklist(); _setMode(m); };
+})();
+</script>
+<script>
+(function () {
+  function openPrepCheck() {
+    var ov = document.getElementById("ovList");
+    if (ov) ov.classList.remove("open");
+    if (typeof closeListDrop === "function") closeListDrop();
+    document.body.classList.remove("pick-mode");
+    document.body.classList.add("check-mode");
+    document.getElementById("btnLogo").textContent = "Preparation check";
+    var render = window.__renderChecklist;
+    if (render) render();
+    window.scrollTo(0, 0);
+  }
+  var _chooseList = chooseList;
+  chooseList = function (name) {
+    if (name === "prepcheck") { openPrepCheck(); return; }
+    document.body.classList.remove("check-mode");
+    _chooseList(name);
+  };
+})();
+</script>
+
+<script>
+/* ---------- History (five days), midnight save, New list save, and restore ---------- */
+(function () {
+  var HIST_KEY = "gl-history", LAST_KEY = "gl-last-reset", KEEP = 5;
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function readHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; } }
+  function writeHist(a) { try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); } catch (e) {} }
+  function parse(s, fallback) { try { var v = JSON.parse(s); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  function dataKeys() {
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^(glist-|gl-)/.test(k) && k !== HIST_KEY && k !== LAST_KEY) out.push(k);
+    }
+    return out;
+  }
+  function snapshot() {
+    var data = {};
+    dataKeys().forEach(function (k) { data[k] = localStorage.getItem(k); });
+    try { data[listKey("glist-master")] = JSON.stringify(master); } catch (e) {}
+    try { data[listKey("glist-state")] = JSON.stringify({ state: state, unknownCounter: unknownCounter }); } catch (e) {}
+    return data;
+  }
+  function fbRef(id) {
+    try { return (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-history/" + id) : null; } catch (e) { return null; }
+  }
+  function saveEntry(label, data) {
+    var now = new Date();
+    var entry = {
+      id: String(now.getTime()) + "-" + Math.floor(Math.random() * 1000),
+      date: today(),
+      time: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"),
+      label: label,
+      savedAt: now.getTime(),
+      data: data
+    };
+    var all = readHist();
+    all.push(entry);
+    all.sort(function (a, b) { return a.savedAt - b.savedAt; });
+    var keep = all.slice(-KEEP), drop = all.slice(0, Math.max(0, all.length - KEEP));
+    writeHist(keep);
+    var ref = fbRef(entry.id);
+    if (ref) { try { ref.set(entry); } catch (e) {} }
+    drop.forEach(function (h) { var r = fbRef(h.id); if (r) { try { r.remove(); } catch (e) {} } });
+  }
+  window.saveHistoryNow = function (label) { saveEntry(label || "Saved", snapshot()); };
+
+  function resetEntries() {
+    dataKeys().forEach(function (k) {
+      if (/^glist-state/.test(k)) {
+        localStorage.setItem(k, JSON.stringify({ state: [], unknownCounter: 0 }));
+      } else if (/^gl-stars-/.test(k) || k === "gl-check-done" || k === "gl-check-oos") {
+        localStorage.removeItem(k);
+      }
+    });
+    try { state = []; unknownCounter = 0; render(); renderPick(); renderFloatCur(); save(); } catch (e) {}
+  }
+  function checkMidnight() {
+    var now = today(), last = null;
+    try { last = localStorage.getItem(LAST_KEY); } catch (e) {}
+    if (last === now) return;
+    if (last) {
+      // First open after midnight: the lists still hold yesterday's final state
+      saveEntry("Midnight", snapshot());
+      resetEntries();
+    }
+    try { localStorage.setItem(LAST_KEY, now); } catch (e) {}
+  }
+
+  /* ----- Restore helpers ----- */
+  function listName(id) { return (typeof NAMES !== "undefined" && NAMES && NAMES[id]) || id; }
+  function savedState(entry, id) { var v = parse(entry.data[keyFor(id, "glist-state")], null); return (v && v.state) || []; }
+  function currentState(id) {
+    if (id === LIST) return state.slice();
+    var v = parse(localStorage.getItem(keyFor(id, "glist-state")), null);
+    return (v && v.state) || [];
+  }
+  function currentUnknown(id) {
+    if (id === LIST) return unknownCounter;
+    var v = parse(localStorage.getItem(keyFor(id, "glist-state")), null);
+    return (v && v.unknownCounter) || 0;
+  }
+  function sameItem(a, b) {
+    if (a.k !== null && b.k !== null && a.k !== undefined && b.k !== undefined) return a.k === b.k;
+    return String(a.text).trim().toLowerCase() === String(b.text).trim().toLowerCase();
+  }
+  function writeState(id, arr, unk) {
+    if (id === LIST) { state = arr; unknownCounter = unk; save(); render(); renderPick(); renderFloatCur(); }
+    else localStorage.setItem(keyFor(id, "glist-state"), JSON.stringify({ state: arr, unknownCounter: unk }));
+  }
+  function restoreList(entry, id, mode, update) {
+    var saved = savedState(entry, id);
+    var cur = currentState(id);
+    var unk = currentUnknown(id);
+    var out;
+    if (mode === "replace") {
+      out = saved.map(function (s) { return Object.assign({}, s); });
+      unk = Math.max(unk, saved.length + 1);
+    } else {
+      out = cur.slice();
+      saved.forEach(function (s) {
+        var i = out.findIndex(function (c) { return sameItem(c, s); });
+        if (i === -1) out.push(Object.assign({}, s));
+        else if (update) out[i] = Object.assign({}, out[i], { qty: s.qty, raw: s.raw });
+      });
+    }
+    writeState(id, out, unk);
+    // Stars for this list
+    var sKey = "gl-stars-" + id;
+    var savedStars = parse(entry.data[sKey], []);
+    var nowStars = mode === "replace" ? savedStars : Array.from(new Set(parse(localStorage.getItem(sKey), []).concat(savedStars)));
+    try { localStorage.setItem(sKey, JSON.stringify(nowStars)); } catch (e) {}
+    if (id === LIST) { try { render(); renderPick(); renderFloatCur(); } catch (e) {} }
+  }
+
+  /* ----- Overlay ----- */
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function btn(text, fn, cls) { var b = el("button", cls || "hist-day", text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function openHistory() {
+    var old = document.getElementById("histBack"); if (old) old.remove();
+    var back = el("div", "hist-back"); back.id = "histBack";
+    var box = el("div", "hist-box");
+    function close() { back.remove(); }
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    var closeBtn = btn("Close", close, "hist-close");
+
+    function showDays() {
+      box.replaceChildren(el("h2", "", "History"));
+      var hist = readHist();
+      if (!hist.length) box.append(el("div", "hist-empty", "No history yet."));
+      hist.slice().reverse().forEach(function (h) {
+        box.append(btn(h.date + " " + h.time + " · " + h.label, function () { showEntry(h); }));
+      });
+      box.append(closeBtn);
+    }
+    function showEntry(h) {
+      box.replaceChildren(el("h2", "", h.date + " " + h.time + " · " + h.label));
+      var ids = [];
+      Object.keys(h.data || {}).forEach(function (k) {
+        var m = /^glist-(master|state)(?:-(.+))?$/.exec(k);
+        if (m) { var id = m[2] || "kitchen"; if (ids.indexOf(id) === -1) ids.push(id); }
+      });
+      if (!ids.length) box.append(el("div", "hist-empty", "Nothing was saved in this entry."));
+      ids.forEach(function (id) {
+        box.append(el("div", "hist-sec", listName(id)));
+        var master = parse(h.data[keyFor(id, "glist-master")], []);
+        var onList = savedState(h, id);
+        var starred = parse(h.data["gl-stars-" + id], []);
+        box.append(el("div", "hist-line", "Master items: " + (Array.isArray(master) ? master.length : 0)));
+        box.append(el("div", "hist-line", "On the Current list: " + (onList.length ? onList.map(function (x) { return x.text; }).join(", ") : "none")));
+        box.append(el("div", "hist-line", "Recommended: " + (starred.length ? starred.join(", ") : "none")));
+        if (onList.length) box.append(btn("Restore " + listName(id), function () { showRestore(h, id); }, "hist-close"));
+      });
+      var back2 = btn("Back", showDays, "hist-close");
+      box.append(back2, closeBtn);
+    }
+    function showRestore(h, id) {
+      box.replaceChildren(el("h2", "", "Restore " + listName(id)));
+      box.append(el("div", "hist-line", "From " + h.date + " " + h.time + " · " + h.label + "."));
+      box.append(btn("Replace the current list", function () {
+        restoreList(h, id, "replace", false);
+        showToast("Restored " + listName(id));
+        close();
+      }, "hist-day"));
+      box.append(btn("Add to the current list", function () {
+        var saved = savedState(h, id), cur = currentState(id);
+        var dups = saved.filter(function (s) { return cur.some(function (c) { return sameItem(c, s); }); });
+        if (!dups.length) {
+          restoreList(h, id, "add", false);
+          showToast("Added to " + listName(id));
+          close();
+          return;
+        }
+        showDuplicates(h, id, dups);
+      }, "hist-day"));
+      box.append(btn("Back", function () { showEntry(h); }, "hist-close"));
+    }
+    function showDuplicates(h, id, dups) {
+      box.replaceChildren(el("h2", "", "Already on the list"));
+      box.append(el("div", "hist-line", dups.map(function (d) { return d.text; }).join(", ") + " " + (dups.length === 1 ? "is" : "are") + " already on this list."));
+      box.append(btn("Skip them, add the rest", function () {
+        restoreList(h, id, "add", false); showToast("Added to " + listName(id)); close();
+      }, "hist-day"));
+      box.append(btn("Add the rest and update their amounts", function () {
+        restoreList(h, id, "add", true); showToast("Added to " + listName(id)); close();
+      }, "hist-day"));
+      box.append(btn("Back", function () { showRestore(h, id); }, "hist-close"));
+    }
+
+    showDays();
+    back.append(box);
+    document.body.append(back);
+  }
+  document.getElementById("btnHistory").addEventListener("click", openHistory);
+
+  checkMidnight();
+  setInterval(checkMidnight, 60 * 1000);
+})();
+</script>
+
+<script>
+/* ---------- Settings menu in the top bar ---------- */
+(function () {
+  var btn = document.getElementById("btnSettings");
+  var menu = document.getElementById("settingsMenu");
+  function setOpen(open) {
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  btn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+  document.addEventListener("click", function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false);
+  });
+  // Close after choosing an action, but keep it open while picking a colour
+  menu.addEventListener("click", function (e) {
+    var item = e.target.closest("button.menu-item");
+    if (item) setOpen(false);
+  });
 })();
 </script>
 </body>
