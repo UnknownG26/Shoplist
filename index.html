@@ -806,6 +806,8 @@ const DEFAULT_MASTER = [
   .settings-menu .menu-ico { width: 24px; text-align: center; }
   .settings-menu .accent-wrap { position: relative; }
   .settings-menu .menu-label { flex: 1; }
+  /* The pop-up Current list is hidden; "On your current list" is the only one */
+  #floatCur { display: none !important; }
 </style>
 <script>
   try {
@@ -2635,19 +2637,15 @@ function renderPick() {
     const pOn = isStarred(it.n);
     const pStar = starMark(pOn, () => masterStarTap(it));
     nm.after(pStar);
-    const skip = document.createElement("button");
-    skip.type = "button"; skip.className = "r-skip"; skip.textContent = "✕ Skip";
-    skip.onclick = () => skipPick(it.id);
     const add = document.createElement("button");
     add.type = "button"; add.className = "r-add"; add.textContent = "✓ Add";
     add.onclick = () => openPickSheet(it);
     if (!pOn) {
       const pBtn = starButton(false, () => masterStarTap(it));
-      row.append(info, pBtn, skip, add);
+      row.append(info, pBtn, add);
     } else {
-      row.append(info, skip, add);
+      row.append(info, add);
     }
-    attachSwipeSkip(row, () => skipPick(it.id), goBackPick);
     listEl.appendChild(row);
   }
 }
@@ -3674,6 +3672,12 @@ renderFloatCur();
   /* ----- Overlay ----- */
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function btn(text, fn, cls) { var b = el("button", cls || "hist-day", text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function deleteEntry(h) {
+    writeHist(readHist().filter(function (x) { return x.id !== h.id; }));
+    var r = fbRef(h.id);
+    if (r) { try { r.remove(); } catch (e) {} }
+    showToast("Save deleted");
+  }
   function openHistory() {
     var old = document.getElementById("histBack"); if (old) old.remove();
     var back = el("div", "hist-back"); back.id = "histBack";
@@ -3687,7 +3691,21 @@ renderFloatCur();
       var hist = readHist();
       if (!hist.length) box.append(el("div", "hist-empty", "No history yet."));
       hist.slice().reverse().forEach(function (h) {
-        box.append(btn(h.date + " " + h.time + " · " + h.label, function () { showEntry(h); }));
+        var b = btn(h.date + " " + h.time + " · " + h.label, function () {
+          if (b.dataset.held === "1") { b.dataset.held = ""; return; }   // a long press already opened it
+          showEntry(h);
+        });
+        // Long press opens the save with its lists and the options to restore or delete
+        var timer = null;
+        b.addEventListener("pointerdown", function () {
+          b.dataset.held = "";
+          timer = setTimeout(function () { b.dataset.held = "1"; showEntry(h); }, 450);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+          b.addEventListener(ev, function () { clearTimeout(timer); });
+        });
+        b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        box.append(b);
       });
       box.append(closeBtn);
     }
@@ -3709,8 +3727,14 @@ renderFloatCur();
         box.append(el("div", "hist-line", "Recommended: " + (starred.length ? starred.join(", ") : "none")));
         if (onList.length) box.append(btn("Restore " + listName(id), function () { showRestore(h, id); }, "hist-close"));
       });
+      var del = btn("Delete this save", function () {
+        if (!confirm("Delete this save? It can't be undone.")) return;
+        deleteEntry(h);
+        showDays();
+      }, "hist-close");
+      del.style.background = "#d70015";
       var back2 = btn("Back", showDays, "hist-close");
-      box.append(back2, closeBtn);
+      box.append(del, back2, closeBtn);
     }
     function showRestore(h, id) {
       box.replaceChildren(el("h2", "", "Restore " + listName(id)));
