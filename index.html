@@ -818,6 +818,7 @@ const DEFAULT_MASTER = [
 </script>
 </head>
 <body>
+<div style="position:fixed;top:0;left:0;right:0;z-index:999;background:#d70015;color:#fff;text-align:center;font:600 14px -apple-system,system-ui,sans-serif;padding:6px 0;">TEST: auto update check</div>
 <div id="splash" aria-hidden="true">
   <span class="glow"></span>
   <svg class="cart" viewBox="0 0 120 120" aria-hidden="true">
@@ -852,6 +853,7 @@ const DEFAULT_MASTER = [
         </span>
         <button class="menu-item" id="abMaster" type="button"><span class="menu-ico">📋</span><span class="menu-label">Master list</span></button>
         <button class="menu-item" id="btnHistory" type="button"><span class="menu-ico">🕘</span><span class="menu-label">History</span></button>
+        <button class="menu-item" id="btnUpdate" type="button"><span class="menu-ico">⟳</span><span class="menu-label">Update app</span></button>
       </div>
     </div>
   </header>
@@ -3846,6 +3848,19 @@ renderFloatCur();
     } catch (e) {}
   })();
 })();
+</script>
+
+<script>
+/* ---------- Settings > Update app ---------- */
+document.getElementById("btnUpdate").addEventListener("click", function () {
+  if (window.AndroidUpdate) {
+    showToast("Checking for the latest version…");
+    window.AndroidUpdate.check();          // the app fetches GitHub and reloads if there is a new version
+  } else {
+    location.reload();                     // in a normal browser, just reload the page
+  }
+});
+window.onUpdateResult = function (msg) { showToast(msg); };
 </script>
 </body>
 </html>
