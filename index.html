@@ -3580,6 +3580,29 @@ renderFloatCur();
   }
   window.saveHistoryNow = function (label) { saveEntry(label || "Saved", snapshot()); };
 
+  /* ----- Sync with other phones through Firebase ----- */
+  function mergeRemote(entry) {
+    if (!entry || !entry.id) return;
+    var all = readHist();
+    if (all.some(function (h) { return h.id === entry.id; })) return;
+    all.push(entry);
+    all.sort(function (a, b) { return a.savedAt - b.savedAt; });
+    var keep = all.slice(-KEEP), drop = all.slice(0, Math.max(0, all.length - KEEP));
+    writeHist(keep);
+    drop.forEach(function (h) { var r = fbRef(h.id); if (r) { try { r.remove(); } catch (e) {} } });
+  }
+  function removeLocal(id) { writeHist(readHist().filter(function (h) { return h.id !== id; })); }
+  window.__mergeHistoryEntry = mergeRemote;   // for testing
+  (function connectHistory() {
+    var hr = null;
+    try { hr = (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-history") : null; } catch (e) { hr = null; }
+    if (!hr) return;
+    try {
+      hr.on("child_added", function (snap) { mergeRemote(snap.val()); });
+      hr.on("child_removed", function (snap) { removeLocal(snap.key); });
+    } catch (e) {}
+  })();
+
   function resetEntries() {
     dataKeys().forEach(function (k) {
       if (/^glist-state/.test(k)) {
@@ -3751,6 +3774,53 @@ renderFloatCur();
     var item = e.target.closest("button.menu-item");
     if (item) setOpen(false);
   });
+})();
+</script>
+
+<script>
+/* ---------- Stars synced through Firebase ---------- */
+(function () {
+  var _set = Storage.prototype.setItem, _rm = Storage.prototype.removeItem;
+  function starRef(scope) {
+    try { return (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-stars/" + scope) : null; } catch (e) { return null; }
+  }
+  function pushStars(scope, arr) {
+    var r = starRef(scope);
+    if (r) { try { r.set(arr).catch(function () {}); } catch (e) {} }
+  }
+  function refreshLists() {
+    try { render(); } catch (e) {}
+    try { renderPick(); } catch (e) {}
+    try { renderFloatCur(); } catch (e) {}
+  }
+  // Any change to a star list on this phone is also saved to Firebase
+  Storage.prototype.setItem = function (k, v) {
+    _set.call(this, k, v);
+    if (this === localStorage && k.indexOf("gl-stars-") === 0) {
+      var arr = []; try { arr = JSON.parse(v) || []; } catch (e) {}
+      pushStars(k.slice("gl-stars-".length), arr);
+    }
+  };
+  Storage.prototype.removeItem = function (k) {
+    _rm.call(this, k);
+    if (this === localStorage && k.indexOf("gl-stars-") === 0) pushStars(k.slice("gl-stars-".length), []);
+  };
+  // Stars set on another phone appear here (written without pushing back)
+  function applyRemote(scope, arr) {
+    _set.call(localStorage, "gl-stars-" + scope, JSON.stringify(arr || []));
+    refreshLists();
+  }
+  window.__starRemote = applyRemote;   // for testing
+  (function connectStars() {
+    var sr = null;
+    try { sr = (typeof rtdb !== "undefined" && rtdb) ? rtdb.ref("shopping-stars") : null; } catch (e) { sr = null; }
+    if (!sr) return;
+    try {
+      sr.on("child_added", function (s) { applyRemote(s.key, s.val()); });
+      sr.on("child_changed", function (s) { applyRemote(s.key, s.val()); });
+      sr.on("child_removed", function (s) { _rm.call(localStorage, "gl-stars-" + s.key); refreshLists(); });
+    } catch (e) {}
+  })();
 })();
 </script>
 </body>
